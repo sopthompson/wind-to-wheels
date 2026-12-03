@@ -97,10 +97,11 @@ svg .partname{fill:#fff;font-size:11px;letter-spacing:.14em;font-weight:600;poin
 .jstick{position:sticky;top:calc(env(safe-area-inset-top,0px) + 53px);height:min(calc(100vh - 53px - env(safe-area-inset-top,0px)),820px);display:flex;flex-direction:column;overflow:hidden;background:var(--bg)}
 .jstick>.in{width:100%;box-sizing:border-box}
 svg text.left{fill:#fff;opacity:.92}
-.jbar{display:flex;gap:4px;padding-block:14px 0}
-.jbar button{flex:var(--n) 1 0;min-width:0;background:none;border:0;padding:0 0 6px;cursor:pointer;text-align:left;font:inherit;font-size:.7rem;letter-spacing:.12em;text-transform:uppercase;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:color .3s}
+.jbar{display:flex;gap:6px;padding-block:14px 0;overflow-x:auto;scrollbar-width:none}
+.jbar::-webkit-scrollbar{display:none}
+.jbar button{flex:var(--n) 0 auto;min-width:max-content;background:none;border:0;padding:0 14px 6px 0;cursor:pointer;text-align:left;font:inherit;font-size:.7rem;letter-spacing:.12em;text-transform:uppercase;color:var(--ink2);white-space:nowrap;transition:color .3s}
 .jbar button.on{color:var(--ink)}
-.jbar button::after{content:"";display:block;height:3px;border-radius:2px;margin-top:6px;background:linear-gradient(90deg,var(--flow) calc(var(--p,0)*100%),var(--rule) calc(var(--p,0)*100%))}
+.jbar button::after{content:"";display:block;height:3px;border-radius:2px;margin:6px -14px 0 0;background:linear-gradient(90deg,var(--flow) calc(var(--p,0)*100%),var(--rule) calc(var(--p,0)*100%))}
 .jtrack{flex:1;min-height:0;position:relative}
 .jtrack svg{position:absolute;left:0;top:0;height:100%;width:auto;max-width:none;will-change:transform}
 .jtrack svg g.st{transition:opacity .45s ease}
@@ -118,6 +119,27 @@ svg text.left{fill:#fff;opacity:.92}
 .jnums b{font-family:var(--display);font-weight:400;font-size:2.2rem;line-height:1;font-variant-numeric:tabular-nums}
 .jnums span{font-size:.76rem;color:var(--ink2);white-space:nowrap}
 @media (max-width:700px){.jcap .in{grid-template-columns:1fr}.jnums b{font-size:1.7rem}}
+
+/* further details drawer */
+.more{margin-top:.7rem;font:inherit;font-size:.84rem;font-weight:500;color:var(--ink);background:none;border:1px solid var(--rule);border-radius:999px;padding:6px 14px;cursor:pointer;transition:border-color .2s,background .2s}
+.more:hover{border-color:var(--ink2);background:var(--band)}
+.more::after{content:" \2192"}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(480px,100%);z-index:20;background:var(--surface);border-left:1px solid var(--rule);box-shadow:-18px 0 40px rgba(10,30,40,.12);transform:translateX(104%);transition:transform .38s cubic-bezier(.2,.7,.2,1);overflow-y:auto;padding:calc(env(safe-area-inset-top,0px) + 22px) 26px calc(env(safe-area-inset-bottom,0px) + 28px);display:flex;flex-direction:column;gap:1.1rem;box-sizing:border-box}
+.drawer.open{transform:none}
+@media (prefers-reduced-motion:reduce){.drawer{transition:none}}
+.drawer .x{align-self:flex-end;font:inherit;font-size:.82rem;color:var(--ink2);background:none;border:1px solid var(--rule);border-radius:999px;padding:5px 12px;cursor:pointer}
+.drawer .k{font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;color:var(--ink2);font-weight:500}
+.drawer h3{font-family:var(--display);font-size:1.9rem;line-height:1.1}
+.drawer h4{margin:0 0 .3rem;font-size:.78rem;letter-spacing:.1em;text-transform:uppercase;color:var(--ink2);font-weight:600}
+.drawer p{font-size:.95rem}
+.drawer .take{border-left:3px solid var(--flow);padding:.1rem 0 .1rem .9rem}
+.drawer .facts{display:grid;grid-template-columns:1fr 1fr;gap:12px 20px;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);padding-block:14px}
+.drawer .facts b{display:block;font-family:var(--display);font-weight:400;font-size:1.6rem;line-height:1.1;font-variant-numeric:tabular-nums}
+.drawer .facts span{font-size:.76rem;color:var(--ink2)}
+.drawer .chart{position:relative}
+.drawer .chart svg{display:block;width:100%;height:auto}
+.drawer .read{font-size:.8rem;color:var(--ink2);min-height:1.3em;font-variant-numeric:tabular-nums}
+.drawer .foot{font-size:.8rem;color:var(--ink2)}
 
 /* component list */
 .list{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:0 2.4rem}
@@ -202,6 +224,7 @@ footer p{max-width:84ch}
 </div>
 
 <footer><div class="in"><p>Wind to Wheels is a project by Spike Thompson with Prof Rob Dwyer-Joyce and Prof Tom Slatter, Department of Mechanical Engineering, University of Sheffield. A technical paper with the methods, sources and uncertainty analysis is in preparation. This page is a working draft from December 2026 and has not been peer reviewed.</p></div></footer>
+<aside class="drawer" id="drawer" role="dialog" aria-label="Further details" aria-hidden="true"></aside>
 
 <script>
 (function(){
@@ -336,6 +359,88 @@ function focus(svg,list,key){
   if(list){list.classList.toggle("dim",!!key);list.querySelectorAll(".item").forEach(i=>i.classList.toggle("on",i.dataset.key===key))}
 }
 
+/* ---------- further details ---------- */
+const DIST="A share of Britain's reported distribution losses. The total is divided between voltage levels using a published breakdown of British networks. It is an average, not a model of one street.";
+const VEH="A share of one published measurement: a Tesla Model 3 delivers 84% of its battery energy to the road on the WLTC test cycle. The split between components comes from a drive-cycle model and is indicative.";
+const MODEL={
+ main_bearing:"A bearing friction model with rolling, sliding, seal and drag terms, for two spherical roller bearings. Loads come from the rotor's thrust and weight at each wind speed. The bearing size is assumed.",
+ gearbox:"Each of the three gear stages is modelled: friction where the teeth mesh, bearing friction, oil churning and seals. The gear geometry is scaled from a published 2.5 MW gearbox, because the real one is not published.",
+ generator:"A fixed loss in the iron core plus a copper loss that rises with the square of power, sized from published data for induction generators. Bearing friction and windage are estimated separately.",
+ tower_cable:"The AC resistance of the low-voltage cables that run down the tower, at operating temperature. Loss rises with the square of the current.",
+ converter:"A published loss curve for a full-scale converter: a small fixed loss plus a loss in proportion to power.",
+ wt_transformer:"A fixed core loss plus a winding loss that rises with the square of power, from the specification of a comparable turbine transformer.",
+ array_cable:"An AC cable model for strings of turbines. The current adds up along each string towards the substation. The cable sizes are assumed, because they are not published.",
+ offshore_substation:"A transformer model: a fixed core loss plus a winding loss that rises with the square of power, set to meet the efficiency standard for its year.",
+ export_cable:"An AC cable model to the IEC 60287 standard: losses in the conductor, sheath and armour, plus the charging current and insulation loss that are present whenever the cable is live.",
+ onshore_substation:"A transformer model: a fixed core loss plus a winding loss that rises with the square of power, set to meet the efficiency standard for its year.",
+ ohl_400kV:"Not modelled line by line. The figure is the measured average loss of the whole British transmission system, about 2.1 to 2.6% of the energy it carries.",
+ tx_275_33:DIST,cable_33kV:DIST,tx_33_11:DIST,cable_11kV:DIST,tx_11_0415:DIST,cable_415V:DIST,service_cable:DIST,
+ in_home_cable:"The resistance of the wiring from the meter to the charger, carrying 32 A. The cable length is assumed.",
+ charging:"Based on published measurements of a Tesla Model 3 on AC charging, from the wall to energy stored in the battery, adjusted to a 7.4 kW home charger.",
+ battery_discharge:VEH,auxiliaries:VEH,power_unit:VEH,friction_brakes:VEH,
+ ev_transmission:"A published value of 93% for a single-speed reduction gear with its differential and drive shafts. A physics model of the gears alone gives about half this loss, so the true value may be lower."};
+const TAKE={
+ main_bearing:"A very small loss at every wind speed, and much smaller than the first estimate made in 2023.",
+ gearbox:"Efficiency falls in light wind, because oil churning and bearing drag do not shrink when the load does.",
+ generator:"Best at part load. Towards full power the copper loss grows faster than the output.",
+ tower_cable:"Least efficient at full power, when the current is highest.",
+ converter:"Almost flat across the working range.",
+ wt_transformer:"The fixed core loss matters most in light wind, when little power passes through.",
+ array_cable:"Small, but it depends on cable sizes that are not public.",
+ offshore_substation:"Most efficient at about a third of full load.",
+ export_cable:"In light wind the cable loses a large share of the little power it carries, because some loss is always present.",
+ onshore_substation:"Most efficient at about a third of full load.",
+ ohl_400kV:"An average. The loss for one wind farm's power depends on where that power is used.",
+ cable_415V:"The largest loss in the local network. Heavy electric car charging would raise it.",
+ tx_11_0415:"Street transformers are often old, and lose more than modern ones.",
+ charging:"Slower charging is less efficient, because the car's electronics stay awake for longer.",
+ battery_discharge:"Cold raises the battery's resistance. At 0 °C this loss is roughly three times larger in the model's cold case.",
+ auxiliaries:"A steady drain of a few hundred watts adds up over a journey.",
+ power_unit:"The motor and inverter are most efficient at steady speed and less so in stop-start driving.",
+ ev_transmission:"The largest friction loss in the chain, and the least certain number on this page.",
+ friction_brakes:"Regenerative braking recovers most braking energy, so little is left for the friction brakes."};
+function closeDetails(){const d=$("#drawer");d.classList.remove("open");d.setAttribute("aria-hidden","true")}
+function details(it){
+  const d=$("#drawer"), g=D.segs.find(q=>q.key===it.seg);
+  d.innerHTML=`<button type="button" class="x">Close</button>
+   <div><p class="k">${g.name}</p><h3>${it.name.replace(/ \(.*\)$/,"")}</h3></div>
+   <div class="facts"><div><b>${eff(it.eta)}</b><span>efficiency, averaged over a year</span></div><div><b>${eff(it.p05)} to ${eff(it.p95)}</b><span>likely range</span></div><div><b>${fl(it.loss)}</b><span>units lost of the original 100</span></div><div><b>${it.conf}</b><span>confidence in this value</span></div></div>
+   <div><h4>How it is modelled</h4><p>${MODEL[it.key]||""}</p></div>
+   ${it.curve?`<div><h4>Efficiency against wind speed</h4><div class="chart" id="dchart"></div><p class="read" id="dread">Move over the curve to read values. The shaded band is the low to high case. Above 14 m/s the turbine is at full power and the value stays constant.</p></div>`:""}
+   ${TAKE[it.key]?`<div><h4>Takeaway</h4><p class="take">${TAKE[it.key]}</p></div>`:""}
+   <p class="foot">The full method, sources and uncertainty analysis are in the technical paper, which is in preparation.</p>`;
+  d.querySelector(".x").addEventListener("click",closeDetails);
+  if(it.curve)curve($("#dchart"),$("#dread"),it);
+  d.classList.add("open");d.setAttribute("aria-hidden","false");
+}
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closeDetails()});
+function curve(host,read,it){
+  const c=it.curve.c, lo=it.curve.lo||[], hi=it.curve.hi||[], W=440,H=250,m={l:46,r:10,t:10,b:36};
+  const col=it.cls==="mechanical"?"var(--mech)":"var(--elec)";
+  const xs=c.map(p=>p[0]), xmin=Math.floor(Math.min(...xs)), xmax=Math.ceil(Math.max(...xs));
+  const body=[...c,...lo,...hi].filter(p=>p[0]>=5).map(p=>p[1]); let ymin=Math.min(...body), ymax=Math.max(...body);
+  const span=Math.max(ymax-ymin,0.02), st=[0.01,0.02,0.05,0.1,0.2,0.5,1,2,5].find(q=>span/q<=5)||10; ymin=Math.floor(ymin/st)*st; ymax=Math.min(100,Math.ceil(ymax/st)*st); if(ymax<=ymin)ymax=ymin+st;
+  const X=v=>m.l+(v-xmin)/(xmax-xmin)*(W-m.l-m.r), Y=v=>H-m.b-(v-ymin)/(ymax-ymin)*(H-m.t-m.b), dec=st<0.1?2:st<1?1:0;
+  const svg=el("svg",{viewBox:`0 0 ${W} ${H}`,role:"img","aria-label":"Efficiency of "+it.short+" against wind speed"});
+  const cp=el("clipPath",{id:"dclip"});cp.appendChild(el("rect",{x:m.l,y:m.t,width:W-m.l-m.r,height:H-m.t-m.b}));svg.appendChild(cp);
+  for(let y=ymin;y<=ymax+1e-9;y+=st){svg.appendChild(el("line",{x1:m.l,x2:W-m.r,y1:Y(y),y2:Y(y),stroke:"var(--rule)"}));svg.appendChild(el("text",{x:m.l-7,y:Y(y)+4,"text-anchor":"end","font-size":10.5,class:"dimtxt"},y.toFixed(dec)+"%"))}
+  for(let x=Math.ceil(xmin/2)*2;x<=xmax;x+=2)svg.appendChild(el("text",{x:X(x),y:H-m.b+15,"text-anchor":"middle","font-size":10.5,class:"dimtxt"},x));
+  svg.appendChild(el("text",{x:(m.l+W-m.r)/2,y:H-4,"text-anchor":"middle","font-size":10.5,class:"dimtxt"},"Wind speed, m/s"));
+  const line=a=>a.map((p,i)=>(i?"L":"M")+X(p[0]).toFixed(1)+","+Y(p[1]).toFixed(1)).join("");
+  const band=lo.length&&hi.length&&lo.some((p,i)=>hi[i]&&Math.abs(p[1]-hi[i][1])>1e-4);
+  if(band)svg.appendChild(el("path",{d:line(hi)+lo.slice().reverse().map(p=>"L"+X(p[0]).toFixed(1)+","+Y(p[1]).toFixed(1)).join("")+"Z",fill:col,opacity:.16,"clip-path":"url(#dclip)"}));
+  svg.appendChild(el("path",{d:line(c),fill:"none",stroke:col,"stroke-width":2,"stroke-linejoin":"round","clip-path":"url(#dclip)"}));
+  const cross=el("line",{y1:m.t,y2:H-m.b,stroke:"var(--ink2)","stroke-width":1,visibility:"hidden"}), dot=el("circle",{r:4,fill:col,stroke:"var(--surface)","stroke-width":2,visibility:"hidden"});
+  svg.appendChild(cross);svg.appendChild(dot);
+  const hit=el("rect",{x:m.l,y:m.t,width:W-m.l-m.r,height:H-m.t-m.b,fill:"transparent"});svg.appendChild(hit);
+  const near=(a,x)=>a.reduce((p,q)=>Math.abs(q[0]-x)<Math.abs(p[0]-x)?q:p), idle=read.textContent;
+  hit.addEventListener("pointermove",e=>{const r=svg.getBoundingClientRect(), xv=xmin+((e.clientX-r.left)/r.width*W-m.l)/(W-m.l-m.r)*(xmax-xmin), p=near(c,xv);
+    cross.setAttribute("x1",X(p[0]));cross.setAttribute("x2",X(p[0]));cross.setAttribute("visibility","visible");dot.setAttribute("cx",X(p[0]));dot.setAttribute("cy",Math.max(m.t,Math.min(H-m.b,Y(p[1]))));dot.setAttribute("visibility","visible");
+    read.textContent="At "+p[0].toFixed(1)+" m/s: "+p[1].toFixed(2)+"%"+(band?" (low to high case "+Math.min(near(lo,xv)[1],near(hi,xv)[1]).toFixed(2)+" to "+Math.max(near(lo,xv)[1],near(hi,xv)[1]).toFixed(2)+"%)":"")});
+  hit.addEventListener("pointerleave",()=>{cross.setAttribute("visibility","hidden");dot.setAttribute("visibility","hidden");read.textContent=idle});
+  host.appendChild(svg);
+}
+
 /* ---------- motion ---------- */
 function play(svg){svg.classList.add("play")}
 
@@ -372,7 +477,7 @@ function journey(){
   track.appendChild(svg);
 
   // progress bar, one button per part
-  const segBtns=D.segs.map(g=>{const b=h("button","",g.name);b.type="button";b.style.setProperty("--n",g.stages.length);b.addEventListener("click",()=>jump(1+items.findIndex(it=>it.seg===g.key)));bar.appendChild(b);return b});
+  const segBtns=D.segs.map(g=>{const b=h("button","",g.id==="wind-farm"?"Wind farm":g.name);b.type="button";b.style.setProperty("--n",g.stages.length);b.addEventListener("click",()=>jump(1+items.findIndex(it=>it.seg===g.key)));bar.appendChild(b);return b});
   // anchors so the top links land on the right part
   const anchors=D.segs.map(g=>{const a=h("span","anchor");a.id=g.id;sec.appendChild(a);return [a,1+items.findIndex(it=>it.seg===g.key)]});
 
@@ -388,7 +493,7 @@ function journey(){
     const xc=stops[i0].x+(stops[i0+1].x-stops[i0].x)*t, k=track.clientHeight/HJ, vw=track.clientWidth;
     let tx=vw*(vw>900?0.42:0.5)-xc*k; tx=Math.min(vw>900?60:16,Math.max(vw-WJ*k-16,tx));
     svg.style.transform=`translate3d(${tx.toFixed(1)}px,0,0)`;
-    const c=Math.round(f); if(c!==cur){cur=c;caption(stops[c]);stg.querySelectorAll("g.st").forEach(g=>g.classList.toggle("off",stops[c].it?+g.dataset.i!==stops[c].i:false))}
+    const c=Math.round(f); if(c!==cur){cur=c;caption(stops[c]);if($("#drawer").classList.contains("open")){stops[c].it?details(stops[c].it):closeDetails()}stg.querySelectorAll("g.st").forEach(g=>g.classList.toggle("off",stops[c].it?+g.dataset.i!==stops[c].i:false))}
     // part progress and top navigation
     let acc=0;const fi=f-1; D.segs.forEach((g,gi)=>{const m=g.stages.length,pp=Math.min(1,Math.max(0,(fi-acc+0.5)/m));segBtns[gi].style.setProperty("--p",pp);segBtns[gi].classList.toggle("on",stops[c].it&&stops[c].it.seg===g.key);acc+=m});
     const inJ=r.top<window.innerHeight*0.5&&r.bottom>window.innerHeight*0.5, ab=document.getElementById("about").getBoundingClientRect().top<window.innerHeight*0.6;
@@ -400,12 +505,13 @@ function journey(){
     if(st.start)html=`<div><p class="k">Start</p><h3>At the rotor shaft</h3><p>The blades have turned wind into rotation. Call the energy in the shaft 100 units and follow it from here.</p></div><div class="jnums"><div><b>100</b><span>units to begin with</span></div></div>`;
     else if(st.end)html=`<div><p class="k">Arrival</p><h3>At the wheels</h3><p>${f1(D.wheels)} of the 100 units arrive as motion. ${f1(D.totE)} were lost as electrical heat and ${f1(D.totM)} to friction.</p></div><div class="jnums"><div><b>${f1(D.wheels)}</b><span>units reach the wheels</span></div></div>`;
     else{const it=st.it,g=D.segs.find(q=>q.key===it.seg);
-      html=`<div><p class="k">${g.name} · stop ${st.i+1} of ${n}</p><h3>${it.name.replace(/ \(.*\)$/,"")}</h3><p>${DESC[it.key]||""}</p>${it.subs.length?`<div class="subs">${it.subs.map(x=>`<span>${x.name} <b>${fl(x.loss)}</b></span>`).join("")}</div>`:""}</div>
+      html=`<div><p class="k">${g.name} · stop ${st.i+1} of ${n}</p><h3>${it.name.replace(/ \(.*\)$/,"")}</h3><p>${DESC[it.key]||""}</p><button type="button" class="more">Further details</button>${it.subs.length?`<div class="subs">${it.subs.map(x=>`<span>${x.name} <b>${fl(x.loss)}</b></span>`).join("")}</div>`:""}</div>
       <div class="jnums"><div><b>${fl(it.loss)}</b><span>units lost here</span></div><div><b>${f1(it.left)}</b><span>still on the way</span></div></div>`}
     clearTimeout(timer);cap.classList.add("swap");timer=setTimeout(()=>{cap.innerHTML=html;cap.classList.remove("swap")},cap.innerHTML?150:0);
   }
   let raf=0;const onScroll=()=>{if(!raf)raf=requestAnimationFrame(()=>{raf=0;update()})};
   window.addEventListener("scroll",onScroll,{passive:true});window.addEventListener("resize",layout);
+  cap.addEventListener("click",e=>{if(e.target.closest(".more")&&stops[cur]&&stops[cur].it)details(stops[cur].it)});
   cap.innerHTML="";layout();
 
   function jbranch(G,xa,y0,xb,yT,t,dir,fill,capc){
