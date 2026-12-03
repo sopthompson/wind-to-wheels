@@ -214,7 +214,6 @@ footer p{max-width:84ch}
     <h2>What the losses add up to</h2>
     <p class="lead-p">Suppose every unit of electricity from London Array went to electric cars.</p>
     <div class="three" id="yearbig"></div>
-    <div class="about" id="yearsmall"></div>
     <p class="small" id="yearnote"></p>
   </section>
 
@@ -258,7 +257,7 @@ const PART={
  vehicle:["Part five","In the car","The battery, inverter, motor and reduction gear turn stored energy into motion. Friction in the driveline is the largest loss here, and also the least certain number on this page."]};
 const NAVID={turbine:"turbine","wind-farm":"wind-farm",grid:"grid",charging:"charging",vehicle:"vehicle"};
 
-fetch("data.json?v=d1bff9f4").then(r=>r.json()).then(d=>{D=d;init()}).catch(()=>{$("#fig-full").textContent="The data did not load. Reload the page."});
+fetch("data.json?v=9670b3ae").then(r=>r.json()).then(d=>{D=d;init()}).catch(()=>{$("#fig-full").textContent="The data did not load. Reload the page."});
 
 const f1=v=>v.toFixed(1), fl=v=>v>=1?v.toFixed(1):v>=0.1?v.toFixed(2):v.toFixed(2);
 const eff=x=>(x*100).toFixed(x>0.995?2:1)+"%";
@@ -285,12 +284,10 @@ function init(){
   const Y=D.scale, N=v=>Math.round(v).toLocaleString("en-GB"), I=Y.inputs;
   $("#yearbig").innerHTML=[
    [(Y.cars/1e6).toFixed(1)+" million","cars could run on London Array"],
-   [N(Y.friction_GWh)+" GWh","lost to friction each year"],
-   [N(Y.electrical_GWh)+" GWh","lost as electrical heat each year"]
-  ].map(x=>`<div><b>${x[0]}</b><h3>${x[1]}</h3></div>`).join("");
-  $("#yearsmall").innerHTML=`<div><h3>For one turbine</h3><div class="pair"><b>${N(Y.turbine_friction_MWh)} MWh</b><span>lost to friction in its bearings and gearbox each year</span><b>£${N(Y.turbine_friction_gbp)}</b><span>what that energy would sell for at the wholesale price</span><b>£${Y.farm_friction_gbp_m} million</b><span>the same loss across all ${I.turbines} turbines</span></div></div>
-   <div><h3>For one car</h3><div class="pair"><b>${N(Y.car_wall_kWh)} kWh</b><span>drawn from the wall each year</span><b>${N(Y.car_charging_loss_kWh)} kWh</b><span>lost in charging, about £${Y.car_charging_loss_gbp} on a home tariff</span><b>${N(Y.car_friction_kWh)} kWh</b><span>lost to friction in the car, about £${Y.car_friction_gbp} of electricity</span><b>${N(Y.car_rotor_kWh)} kWh</b><span>what a rotor must capture to drive the car for the year</span></div></div>`;
-  $("#yearnote").textContent="Assumptions: London Array at its lifetime capacity factor of "+(I.capacity_factor*100).toFixed(1)+"%; "+N(I.miles_per_car)+" miles per car per year (England average, 2024); "+I.wh_per_km+" Wh per km from the battery; wholesale electricity at £"+I.wholesale_gbp_mwh.toFixed(0)+" per MWh (2025 average); home electricity at "+I.retail_p_kwh.toFixed(1)+"p per kWh (price cap, late 2026).";
+   [N(Y.friction_GWh)+" GWh","lost to friction each year","£"+Math.round(Y.friction_gbp_m)+" million","what that energy is worth each year"],
+   [N(Y.electrical_GWh)+" GWh","lost as electrical heat each year","£"+Math.round(Y.electrical_gbp_m)+" million","what that energy is worth each year"]
+  ].map(x=>`<div><b>${x[0]}</b><h3>${x[1]}</h3>${x[2]?`<b style="margin-top:1.1rem">${x[2]}</b><h3>${x[3]}</h3>`:""}</div>`).join("");
+  $("#yearnote").textContent="Assumptions: London Array at its lifetime capacity factor of "+(I.capacity_factor*100).toFixed(1)+"%; "+N(I.miles_per_car)+" miles per car per year (England average, 2024); "+I.wh_per_km+" Wh per km from the battery; energy valued at the wholesale price of £"+I.wholesale_gbp_mwh.toFixed(0)+" per MWh (2025 average).";
   const c={High:0,Medium:0,Low:0};D.stages.forEach(s=>c[s.conf]++);
   $("#sure").textContent="These are estimates. About half of the "+D.stages.length+" component values rest on assumed inputs, such as gear and bearing dimensions that manufacturers do not publish. The vehicle total comes from one published measurement. The paper sets out each source and its uncertainty.";
 }
