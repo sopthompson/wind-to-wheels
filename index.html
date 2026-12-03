@@ -141,6 +141,16 @@ svg text.left{fill:#fff;opacity:.92}
 .drawer .read{font-size:.8rem;color:var(--ink2);min-height:1.3em;font-variant-numeric:tabular-nums}
 .drawer .foot{font-size:.8rem;color:var(--ink2)}
 
+/* opening diagram drawn as an image, with a clickable area over each component */
+.poster{position:relative;min-width:900px}
+.poster img{display:block;width:100%;height:auto}
+.poster img.dk{display:none}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) .poster img.dk{display:block} :root:not([data-theme="light"]) .poster img.lt{display:none} }
+:root[data-theme="dark"] .poster img.dk{display:block}
+:root[data-theme="dark"] .poster img.lt{display:none}
+.poster button{position:absolute;background:transparent;border:1.5px solid transparent;border-radius:6px;padding:0;cursor:pointer;transition:border-color .2s,background .2s}
+.poster button:hover,.poster button:focus-visible{border-color:var(--ink2);background:color-mix(in srgb,var(--ink) 6%,transparent)}
+
 /* component list */
 .list{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:0 2.4rem}
 .item{display:grid;grid-template-columns:10px minmax(0,1fr) auto;gap:2px 12px;align-items:baseline;padding:11px 0;border-bottom:1px solid var(--rule);transition:opacity .3s}
@@ -191,7 +201,7 @@ footer p{max-width:84ch}
       <span><i style="background:var(--elec)"></i>Lost as electrical heat</span>
       <span><i style="background:var(--mech)"></i>Lost to friction</span>
     </div>
-    <p class="small">Widths are to scale. The chain is one real example: the London Array wind farm, the British grid and a Tesla Model 3. Select any component for its details, or a part of the green band to travel there.</p>
+    <p class="small">Widths are to scale. Losses to the top right are electrical heat; losses to the bottom right are friction. The chain is one real example: the London Array wind farm, the British grid and a Tesla Model 3. Select any component for its details.</p>
   </section>
 
   <section id="travel" style="padding-bottom:1.6rem">
@@ -249,6 +259,7 @@ const $=s=>document.querySelector(s), NS="http://www.w3.org/2000/svg";
 const el=(n,a,t)=>{const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);if(t!=null)e.textContent=t;return e};
 const h=(tag,cls,html)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(html!=null)e.innerHTML=html;return e};
 let D, uid=0, goStage=null;
+const TOP_STYLE="poster";   // "poster": grouped diagram drawn as an image; "trunk": the earlier one-branch-per-component diagram
 const DESC={main_bearing:"Two large bearings that carry the rotor shaft.",gearbox:"Three gear stages raise the shaft speed about 119 times.",generator:"Turns the spinning shaft into electricity.",tower_cable:"Carries the power down the tower at low voltage.",pitch_yaw:"Motors that turn the blades and the nacelle to face the wind.",converter:"Power electronics that match the output to the grid's 50 Hz.",wt_transformer:"Steps the voltage up to 33 kV for the sea cables.",
 array_cable:"Seabed cables that link 175 turbines to two offshore substations.",offshore_substation:"Raises the voltage to 150 kV for the trip to shore.",export_cable:"Four cables, each 54 km long, under the sea to Kent.",onshore_substation:"Raises the voltage to 400 kV for the national grid.",
 ohl_400kV:"The national high-voltage network of pylons and substations.",tx_275_33:"Regional lines and transformers that step down from the grid.",cable_33kV:"Cables between regional and local substations.",tx_33_11:"The local substation, stepping down to 11 kV.",cable_11kV:"Cables that feed each neighbourhood.",tx_11_0415:"The street transformer that supplies homes.",cable_415V:"Street cables that run past each house.",service_cable:"The cable from the street into the house.",in_home_cable:"Wiring from the meter to the charger.",
@@ -273,10 +284,12 @@ function init(){
   let cum=100; D.segs.forEach(g=>{g.inflow=cum;cum-=g.elec+g.mech;g.out=cum;g.stages=D.stages.filter(s=>s.seg===g.key)});
   D.wheels=cum; D.totE=D.segs.reduce((a,g)=>a+g.elec,0); D.totM=D.segs.reduce((a,g)=>a+g.mech,0);
 
-  // full diagram: every component
+  // opening diagram
+  if(TOP_STYLE==="poster"){posterTop($("#fig-full"));}else{
   const full=diagram($("#fig-full"),{inflow:100,out:D.wheels,inBig:"100",inSmall:["units captured","by the rotor"],outBig:f1(D.wheels),outSmall:["reach the","wheels"],magnify:false,link:true,
     groups:D.segs.map(g=>({id:g.id,name:g.name,items:g.stages.map(s=>({key:s.key,label:s.short,e:s.e,m:s.m,desc:DESC[s.key],eta:s.eta}))}))});
   play(full,true);
+  }
 
   journey();
 
@@ -392,6 +405,28 @@ function diagram(host,o){
 function focus(svg,list,key){
   svg.classList.toggle("dim",!!key);svg.querySelectorAll("g.st").forEach(g=>g.classList.toggle("on",g.dataset.key===key));
   if(list){list.classList.toggle("dim",!!key);list.querySelectorAll(".item").forEach(i=>i.classList.toggle("on",i.dataset.key===key))}
+}
+
+/* ---------- opening diagram as an image with hotspots ---------- */
+function posterTop(host){
+  const wrap=h("div","poster"), tip=h("div","tip");
+  wrap.innerHTML='<img class="lt" src="sankey_light.svg?v=61d1c973" alt="Sankey diagram: of 100 units of energy captured by the rotor, '+f1(D.wheels)+' reach the wheels, '+f1(D.totE)+' are lost as electrical heat and '+f1(D.totM)+' to friction."><img class="dk" src="sankey_dark.svg?v=61d1c973" alt="">';
+  host.appendChild(wrap);host.appendChild(tip);
+  const key=document.querySelector("#overview .key"); if(key)key.hidden=true;
+  fetch("sankey_nodes.json?v=61d1c973").then(r=>r.json()).then(j=>{
+    j.nodes.filter(n=>n.key).forEach(n=>{
+      const st=D.stages.find(q=>q.key===n.key); if(!st)return;
+      const b=document.createElement("button");b.type="button";b.setAttribute("aria-label",n.label+": see details");
+      b.style.left=(n.x*100)+"%";b.style.top=(n.y*100)+"%";b.style.width=(n.w*100)+"%";b.style.height=(n.h*100)+"%";
+      b.addEventListener("click",()=>{tip.classList.remove("show");if(goStage)goStage(n.key)});
+      b.addEventListener("pointermove",e=>{
+        tip.innerHTML=`<b>${n.label}</b>${n.child?`<span>Part of: ${st.short}</span><br>`:(DESC[n.key]?`<span>${DESC[n.key]}</span><br>`:"")}Loss: ${fl(n.value)} units<br>${n.child?"":"Efficiency: "+eff(st.eta)+"<br>"}<span>Select for details</span>`;
+        const r=host.getBoundingClientRect();let px=e.clientX-r.left+host.scrollLeft+16,py=e.clientY-r.top+16;
+        if(px+260>host.scrollLeft+r.width)px-=280; tip.style.left=Math.max(4,px)+"px";tip.style.top=py+"px";tip.classList.add("show")});
+      b.addEventListener("pointerleave",()=>tip.classList.remove("show"));
+      wrap.appendChild(b);
+    });
+  }).catch(()=>{});
 }
 
 /* ---------- further details ---------- */
