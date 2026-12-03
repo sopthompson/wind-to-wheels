@@ -432,7 +432,6 @@ function details(it){
    <div class="facts"><div><b>${eff(it.eta)}</b><span>efficiency, averaged over a year</span></div><div><b>${eff(it.p05)} to ${eff(it.p95)}</b><span>likely range</span></div><div><b>${fl(it.loss)}</b><span>units lost of the original 100</span></div><div><b>${it.conf}</b><span>confidence in this value</span></div></div>
    <div><h4>How it is modelled</h4><p>${MODEL[it.key]||""}</p></div>
    ${it.curve?`<div><h4>Efficiency against wind speed</h4><div class="chart" id="dchart"></div><p class="read" id="dread">Move over the curve to read values. The shaded band is the low to high case. Above 14 m/s the turbine is at full power and the value stays constant.</p></div>`:""}
-   ${it.curve?"":`<div><h4>Efficiency curve</h4><p class="foot">None for this stage. Its value does not change with wind speed, so there is no curve to show.</p></div>`}
    ${TAKE[it.key]?`<div><h4>Takeaway</h4><p class="take">${TAKE[it.key]}</p></div>`:""}
    <p class="foot">The full method, sources and uncertainty analysis are in the technical paper, which is in preparation.</p>`;
   d.querySelector(".x").addEventListener("click",closeDetails);
