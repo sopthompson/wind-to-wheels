@@ -1,0 +1,429 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Where the energy goes between an offshore wind turbine and the wheels of an electric car.">
+<title>Wind to Wheels</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500&family=Inter:wght@400;500;600&display=swap">
+<style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+<style>
+/* Layout: one quiet column. The full diagram opens the page; each part of the journey then gets its own
+   section with a closer diagram. Type is small and calm; the diagrams carry the page. */
+:root{
+  --bg:#f7f9f9; --surface:#ffffff; --ink:#15232b; --ink2:#5d6f78; --rule:#e1e8ea; --band:#eef3f4;
+  --flow:#00b894; --flow2:#7fdcc8; --elec:#257de0; --mech:#f47230; --link:#15232b;
+  --display:"Newsreader",Georgia,"Times New Roman",serif;
+  --body:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#0f171b; --surface:#151f24; --ink:#e9f0f2; --ink2:#93a4ac; --rule:#25333a; --band:#131d22;
+  --flow:#00a888; --flow2:#0b6f5e; --elec:#338ced; --mech:#e76624; --link:#e9f0f2; color-scheme:dark } }
+:root[data-theme="dark"]{
+  --bg:#0f171b; --surface:#151f24; --ink:#e9f0f2; --ink2:#93a4ac; --rule:#25333a; --band:#131d22;
+  --flow:#00a888; --flow2:#0b6f5e; --elec:#338ced; --mech:#e76624; --link:#e9f0f2; color-scheme:dark }
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.6;-webkit-font-smoothing:antialiased}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+.in{max-width:1180px;margin:0 auto;padding-left:max(20px,env(safe-area-inset-left,0px));padding-right:max(20px,env(safe-area-inset-right,0px))}
+p{margin:0} h1,h2,h3{margin:0;font-weight:400;text-wrap:balance}
+
+/* top bar */
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:9;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--rule)}
+.top .in{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:52px}
+.brand{font-family:var(--display);font-size:1.15rem;color:var(--ink);text-decoration:none;white-space:nowrap}
+.nav{display:flex;gap:2px;overflow-x:auto;min-width:0;scrollbar-width:none}
+.nav::-webkit-scrollbar{display:none}
+.nav a{font-size:.84rem;color:var(--ink2);text-decoration:none;padding:6px 10px;border-radius:999px;white-space:nowrap;transition:color .25s,background .25s}
+.nav a:hover{color:var(--ink)}
+.nav a[aria-current="true"]{color:var(--ink);background:var(--band)}
+a:focus-visible,button:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--elec);outline-offset:2px;border-radius:4px}
+
+/* intro */
+.intro{padding-block:4.2rem 1.4rem;display:flex;flex-direction:column;gap:1rem}
+.intro h1{font-family:var(--display);font-size:clamp(2.3rem,5.4vw,3.7rem);line-height:1.06;letter-spacing:-.01em;max-width:18ch}
+.intro p{font-size:1.1rem;color:var(--ink2);max-width:58ch}
+
+section{padding-block:3.4rem;display:flex;flex-direction:column;gap:1.4rem;min-width:0;scroll-margin-top:60px}
+section+section{border-top:1px solid var(--rule)}
+.kicker{font-size:.74rem;letter-spacing:.14em;text-transform:uppercase;color:var(--ink2);font-weight:500}
+h2{font-family:var(--display);font-size:clamp(1.8rem,3.6vw,2.5rem);line-height:1.1;letter-spacing:-.005em}
+.lead{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:1.2rem 3rem;align-items:end}
+.lead .txt{display:flex;flex-direction:column;gap:.7rem;min-width:0}
+.lead p{color:var(--ink2);max-width:60ch}
+.stats{display:flex;gap:1.8rem;flex-wrap:wrap;justify-content:flex-end}
+.stat{display:flex;flex-direction:column;gap:.1rem}
+.stat b{font-family:var(--display);font-weight:400;font-size:2.1rem;line-height:1;font-variant-numeric:tabular-nums}
+.stat span{font-size:.78rem;color:var(--ink2)}
+@media (max-width:760px){.lead{grid-template-columns:1fr}.stats{justify-content:flex-start}}
+
+/* diagram */
+.fig{position:relative;overflow-x:auto;margin-inline:-4px;padding-inline:4px}
+.fig svg{display:block;width:100%;height:auto;min-width:860px}
+.fig.full svg{min-width:1000px}
+svg text{font-family:var(--body);fill:var(--ink)}
+svg .dimtxt{fill:var(--ink2)}
+svg .num{font-family:var(--display)}
+svg g.st{transition:opacity .3s ease}
+svg.dim g.st{opacity:.18}
+svg.dim g.st.on{opacity:1}
+svg g.st .cap{transition:transform .3s ease}
+svg .hit{cursor:default}
+svg .part{cursor:pointer}
+svg .part rect{transition:opacity .3s}
+svg .part:hover rect{opacity:.9}
+svg .partname{fill:#fff;font-size:11px;letter-spacing:.14em;font-weight:600;pointer-events:none}
+@media (prefers-reduced-motion:no-preference){
+  svg.play .trunk{animation:wipe 1.1s cubic-bezier(.3,.7,.2,1) both}
+  svg.play g.st{animation:rise .7s cubic-bezier(.2,.7,.2,1) both}
+  .reveal{animation:fadeup .7s cubic-bezier(.2,.7,.2,1) both}
+}
+@keyframes wipe{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes fadeup{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--bg);font-size:.8rem;line-height:1.4;padding:8px 10px;border-radius:8px;max-width:250px;z-index:5;opacity:0;transform:translateY(4px);transition:opacity .18s,transform .18s}
+.tip.show{opacity:1;transform:none}
+.tip b{font-weight:600;display:block}
+.tip span{opacity:.75}
+.key{display:flex;flex-wrap:wrap;gap:6px 20px;font-size:.8rem;color:var(--ink2)}
+.key i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:7px}
+.small{font-size:.8rem;color:var(--ink2);max-width:80ch}
+
+/* journey: the view travels along the diagram as the page scrolls */
+.journey{display:block;padding:0;position:relative;min-height:300vh;border-top:1px solid var(--rule)}
+.journey .anchor{position:absolute;left:0;width:1px;height:1px;scroll-margin-top:52px}
+.jstick{position:sticky;top:calc(env(safe-area-inset-top,0px) + 53px);height:min(calc(100vh - 53px - env(safe-area-inset-top,0px)),820px);display:flex;flex-direction:column;overflow:hidden;background:var(--bg)}
+.jstick>.in{width:100%;box-sizing:border-box}
+svg text.left{fill:#fff;opacity:.92}
+.jbar{display:flex;gap:4px;padding-block:14px 0}
+.jbar button{flex:var(--n) 1 0;min-width:0;background:none;border:0;padding:0 0 6px;cursor:pointer;text-align:left;font:inherit;font-size:.7rem;letter-spacing:.12em;text-transform:uppercase;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:color .3s}
+.jbar button.on{color:var(--ink)}
+.jbar button::after{content:"";display:block;height:3px;border-radius:2px;margin-top:6px;background:linear-gradient(90deg,var(--flow) calc(var(--p,0)*100%),var(--rule) calc(var(--p,0)*100%))}
+.jtrack{flex:1;min-height:0;position:relative}
+.jtrack svg{position:absolute;left:0;top:0;height:100%;width:auto;max-width:none;will-change:transform}
+.jtrack svg g.st{transition:opacity .45s ease}
+.jtrack svg g.st.off{opacity:.3}
+.jcap{border-top:1px solid var(--rule);padding-block:18px 22px;background:var(--bg)}
+.jcap .in{display:grid;grid-template-columns:minmax(0,1.6fr) auto;gap:10px 40px;align-items:end;transition:opacity .16s ease,transform .16s ease}
+.jcap .in.swap{opacity:0;transform:translateY(6px)}
+.jcap .k{font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;color:var(--ink2);font-weight:500}
+.jcap h3{font-family:var(--display);font-size:clamp(1.5rem,3vw,2.1rem);line-height:1.1;margin:.15rem 0 .25rem}
+.jcap p{color:var(--ink2);max-width:60ch;font-size:.97rem}
+.jcap .subs{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:.8rem;color:var(--ink2);margin-top:.4rem}
+.jcap .subs b{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
+.jnums{display:flex;gap:28px}
+.jnums div{display:flex;flex-direction:column;gap:2px}
+.jnums b{font-family:var(--display);font-weight:400;font-size:2.2rem;line-height:1;font-variant-numeric:tabular-nums}
+.jnums span{font-size:.76rem;color:var(--ink2);white-space:nowrap}
+@media (max-width:700px){.jcap .in{grid-template-columns:1fr}.jnums b{font-size:1.7rem}}
+
+/* component list */
+.list{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:0 2.4rem}
+.item{display:grid;grid-template-columns:10px minmax(0,1fr) auto;gap:2px 12px;align-items:baseline;padding:11px 0;border-bottom:1px solid var(--rule);transition:opacity .3s}
+.list.dim .item{opacity:.35}.list.dim .item.on{opacity:1}
+.item i{width:8px;height:8px;border-radius:50%;align-self:center}
+.item .nm{font-weight:500;font-size:.93rem}
+.item .ls{font-variant-numeric:tabular-nums;font-size:.93rem;font-weight:500;text-align:right}
+.item .ds{grid-column:2;font-size:.82rem;color:var(--ink2)}
+.item .ef{font-size:.76rem;color:var(--ink2);text-align:right;font-variant-numeric:tabular-nums}
+
+/* notes */
+.three{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:2rem 3rem}
+.three>div{display:flex;flex-direction:column;gap:.5rem;min-width:0}
+.three b{font-family:var(--display);font-weight:400;font-size:2.6rem;line-height:1;font-variant-numeric:tabular-nums}
+.three h3{font-size:1rem;font-weight:600}
+.three p{color:var(--ink2);font-size:.95rem;max-width:38ch}
+.about{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:1.4rem 3rem}
+.about>div{min-width:0;display:flex;flex-direction:column;gap:.35rem}
+.about h3{font-size:.95rem;font-weight:600}
+.about p{color:var(--ink2);font-size:.93rem;max-width:56ch}
+footer{border-top:1px solid var(--rule);padding-block:1.8rem 2.6rem;font-size:.82rem;color:var(--ink2)}
+footer p{max-width:84ch}
+</style>
+</head>
+<body>
+<div class="top"><div class="in">
+  <a class="brand" href="#overview">Wind to Wheels</a>
+  <nav class="nav" id="nav" aria-label="Sections">
+    <a href="#overview">Overview</a><a href="#turbine">Turbine</a><a href="#wind-farm">Wind farm</a><a href="#grid">Grid</a><a href="#charging">Charging</a><a href="#vehicle">Vehicle</a><a href="#about">About</a>
+  </nav>
+</div></div>
+
+<div class="in">
+  <header class="intro">
+    <h1>Where the energy goes between a wind turbine and the wheels of an electric car</h1>
+    <p>Follow 100 units of energy from the rotor of an offshore wind turbine, through the grid and a home charger, to the road.</p>
+  </header>
+
+  <section id="overview" style="padding-top:1.4rem">
+    <div class="fig full" id="fig-full"></div>
+    <div class="key">
+      <span><i style="background:var(--flow)"></i>Energy still on its way</span>
+      <span><i style="background:var(--elec)"></i>Lost as electrical heat</span>
+      <span><i style="background:var(--mech)"></i>Lost to friction</span>
+    </div>
+    <p class="small">Widths are to scale. The chain is one real example: the London Array wind farm, the British grid and a Tesla Model 3. Select a part of the green band to look closer.</p>
+  </section>
+
+  <section id="travel" style="padding-bottom:1.6rem">
+    <p class="kicker">The journey</p>
+    <h2>Travel the chain</h2>
+    <p class="small" style="font-size:1rem">Keep scrolling. The view follows the energy from the rotor to the road and stops at each component on the way.</p>
+  </section>
+</div>
+
+<section class="journey" id="journey" aria-label="The journey, component by component">
+  <div class="jstick" id="jstick">
+    <div class="in"><div class="jbar" id="jbar"></div></div>
+    <div class="jtrack" id="jtrack"></div>
+    <div class="jcap"><div class="in" id="jcap"></div></div>
+  </div>
+</section>
+
+<div class="in">
+  <section id="notice" style="border-top:0">
+    <p class="kicker">In short</p>
+    <h2>Three things to notice</h2>
+    <div class="three" id="three"></div>
+  </section>
+
+  <section id="about">
+    <p class="kicker">About</p>
+    <h2>About these numbers</h2>
+    <div class="about">
+      <div><h3>One real chain</h3><p>A Siemens 3.6 MW turbine at London Array, the cables to Kent, the British transmission and distribution networks, a 7 kW home charger and a Tesla Model 3 on a standard test cycle.</p></div>
+      <div><h3>A year of wind</h3><p>Most parts of a turbine are less efficient in light wind. Each figure is an average over a year of wind speeds, weighted by the energy produced.</p></div>
+      <div><h3>Where it stops</h3><p>The account stops at the wheels. Tyres and air drag are what the energy is then used for. Energy recovered by braking is counted inside the vehicle figure.</p></div>
+      <div><h3>How sure</h3><p id="sure"></p></div>
+    </div>
+  </section>
+</div>
+
+<footer><div class="in"><p>Wind to Wheels is a project by Spike Thompson with Prof Rob Dwyer-Joyce and Prof Tom Slatter, Department of Mechanical Engineering, University of Sheffield. A technical paper with the methods, sources and uncertainty analysis is in preparation. This page is a working draft from December 2026 and has not been peer reviewed.</p></div></footer>
+
+<script>
+(function(){
+const $=s=>document.querySelector(s), NS="http://www.w3.org/2000/svg";
+const el=(n,a,t)=>{const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);if(t!=null)e.textContent=t;return e};
+const h=(tag,cls,html)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(html!=null)e.innerHTML=html;return e};
+let D, uid=0;
+const DESC={main_bearing:"Two large bearings that carry the rotor shaft.",gearbox:"Three gear stages raise the shaft speed about 119 times.",generator:"Turns the spinning shaft into electricity.",tower_cable:"Carries the power down the tower at low voltage.",converter:"Power electronics that match the output to the grid's 50 Hz.",wt_transformer:"Steps the voltage up to 33 kV for the sea cables.",
+array_cable:"Seabed cables that link 175 turbines to two offshore substations.",offshore_substation:"Raises the voltage to 150 kV for the trip to shore.",export_cable:"Four cables, each 54 km long, under the sea to Kent.",onshore_substation:"Raises the voltage to 400 kV for the national grid.",
+ohl_400kV:"The national high-voltage network of pylons and substations.",tx_275_33:"Regional lines and transformers that step down from the grid.",cable_33kV:"Cables between regional and local substations.",tx_33_11:"The local substation, stepping down to 11 kV.",cable_11kV:"Cables that feed each neighbourhood.",tx_11_0415:"The street transformer that supplies homes.",cable_415V:"Street cables that run past each house.",service_cable:"The cable from the street into the house.",in_home_cable:"Wiring from the meter to the charger.",
+charging:"The charger and the car's electronics turn mains AC into stored energy.",
+battery_discharge:"Heat from the battery's internal resistance.",auxiliaries:"Computers, pumps and lights that run while driving.",power_unit:"The inverter and motor turn stored energy into torque.",ev_transmission:"Reduction gear, differential and drive shafts.",friction_brakes:"Braking energy that regeneration cannot recover."};
+const PART={
+ turbine:["Part one","Inside the turbine","The rotor shaft turns slowly, so a gearbox speeds it up to drive a generator. A converter and a transformer then prepare the power for the cables. The gearbox, the generator and the converter take most of the loss."],
+ "wind-farm":["Part two","Under the sea","Cables collect the power from 175 turbines and carry it 54 km to shore. Long undersea cables lose a little power whenever they are live, even in light wind."],
+ grid:["Part three","Across the grid","The national network carries the power across the country with little loss. The local network loses more, mostly in the low-voltage cables and transformers close to home."],
+ charging:["Part four","At the charger","A 7 kW home charger and the car's electronics turn mains electricity into stored energy. About a tenth is lost, part of it in keeping the car awake while it charges. It is the largest single step in the chain."],
+ vehicle:["Part five","In the car","The battery, inverter, motor and reduction gear turn stored energy into motion. Friction in the driveline is the largest loss here, and also the least certain number on this page."]};
+const NAVID={turbine:"turbine","wind-farm":"wind-farm",grid:"grid",charging:"charging",vehicle:"vehicle"};
+
+fetch("data.json").then(r=>r.json()).then(d=>{D=d;init()}).catch(()=>{$("#fig-full").textContent="The data did not load. Reload the page."});
+
+const f1=v=>v.toFixed(1), fl=v=>v>=1?v.toFixed(1):v>=0.1?v.toFixed(2):v.toFixed(2);
+const eff=x=>(x*100).toFixed(x>0.995?2:1)+"%";
+
+function init(){
+  D.stages=D.stages.filter(s=>s.loss!=null);
+  D.stages.forEach(s=>{ if(s.cls==="mechanical"){s.m=s.loss;s.e=0} else{s.m=s.subs.filter(x=>x.cls==="mechanical").reduce((a,x)=>a+x.loss,0);s.e=s.loss-s.m} });
+  let cum=100; D.segs.forEach(g=>{g.inflow=cum;cum-=g.elec+g.mech;g.out=cum;g.stages=D.stages.filter(s=>s.seg===g.key)});
+  D.wheels=cum; D.totE=D.segs.reduce((a,g)=>a+g.elec,0); D.totM=D.segs.reduce((a,g)=>a+g.mech,0);
+
+  // full diagram: every component
+  const full=diagram($("#fig-full"),{inflow:100,out:D.wheels,inBig:"100",inSmall:["units captured","by the rotor"],outBig:f1(D.wheels),outSmall:["reach the","wheels"],magnify:false,
+    groups:D.segs.map(g=>({id:g.id,name:g.name,items:g.stages.map(s=>({key:s.key,label:s.short,e:s.e,m:s.m,desc:DESC[s.key],eta:s.eta}))}))});
+  play(full,true);
+
+  journey();
+
+  const top=D.stages.slice().sort((a,b)=>b.loss-a.loss)[0], H=D.head;
+  $("#three").innerHTML=[
+   [f1(D.wheels),"units reach the wheels","Of every 100 units of energy the rotor captures, about "+Math.round(D.wheels)+" arrive at the road. The likely range is "+f1(H.rotor_captured_to_wheels.p05*100)+" to "+f1(H.rotor_captured_to_wheels.p95*100)+"."],
+   [f1(D.totE)+" : "+f1(D.totM),"electrical heat against friction","Most of the loss is electrical: heat in cables, transformers and power electronics. Friction in bearings and gears takes about a fifth of what is lost."],
+   [f1(top.loss),"units lost in charging","The largest single step is not in the turbine or the grid. It is the last one before the battery: charging the car at home."]
+  ].map(x=>`<div><b>${x[0]}</b><h3>${x[1]}</h3><p>${x[2]}</p></div>`).join("");
+  const c={High:0,Medium:0,Low:0};D.stages.forEach(s=>c[s.conf]++);
+  $("#sure").textContent="These are estimates. About half of the "+D.stages.length+" component values rest on assumed inputs, such as gear and bearing dimensions that manufacturers do not publish. The vehicle total comes from one published measurement. The paper sets out each source and its uncertainty.";
+}
+
+/* ---------- diagram: a trunk with one branch per loss ---------- */
+function diagram(host,o){
+  const n=o.groups.reduce((a,g)=>a+g.items.length,0);
+  const W=1260,padL=118,padR=126,usable=W-padL-padR;
+  const minG=o.groups.length>1?86:0, small=o.groups.filter(g=>g.items.length*(usable/n)<minG);
+  const step=(usable-small.length*minG)/(n-small.reduce((a,g)=>a+g.items.length,0)||1);
+  const total=o.groups.reduce((a,g)=>a+g.items.reduce((b,i)=>b+i.e+i.m,0),0);
+  const totE=o.groups.reduce((a,g)=>a+g.items.reduce((b,i)=>b+i.e,0),0), totM=total-totE;
+  const KEEP=64, s=o.magnify?150/total:2.6, T=o.magnify?KEEP+total*s:o.inflow*s;
+  const all=o.groups.reduce((a,g)=>a.concat(g.items),[]), len=(it,both,suf)=>(it.label.length+(both?suf:0)+6)*6.5*0.68;
+  const upLen=Math.max(60,...all.filter(i=>i.e>0).map(i=>len(i,i.m>0,13))), dnLen=Math.max(0,...all.filter(i=>i.m>0).map(i=>len(i,i.e>0,11)));
+  const hasM=totM>0, yE=Math.round(upLen+34), top0=yE+62, bot0=top0+T, yM=bot0+58, H=Math.round(hasM?yM+dnLen+44:bot0+46);
+  const id="d"+(++uid);
+  const svg=el("svg",{viewBox:`0 0 ${W} ${H}`,role:"img","aria-label":"Energy flow diagram"});
+  const defs=el("defs");svg.appendChild(defs);
+  const grad=(gid,y1,y2,c)=>{const g=el("linearGradient",{id:gid,gradientUnits:"userSpaceOnUse",x1:0,x2:0,y1,y2});g.appendChild(el("stop",{offset:"0","stop-color":"var(--flow)","stop-opacity":.55}));g.appendChild(el("stop",{offset:".55","stop-color":c,"stop-opacity":.5}));g.appendChild(el("stop",{offset:"1","stop-color":c,"stop-opacity":.85}));defs.appendChild(g)};
+  const tg=el("linearGradient",{id:id+"t",x1:0,x2:1,y1:0,y2:0});tg.appendChild(el("stop",{offset:"0","stop-color":"var(--flow)","stop-opacity":.72}));tg.appendChild(el("stop",{offset:"1","stop-color":"var(--flow)","stop-opacity":.5}));defs.appendChild(tg);
+  const trunk=el("g",{class:"trunk"});svg.appendChild(trunk);
+  const stg=el("g",{});svg.appendChild(stg);
+  const over=el("g",{});svg.appendChild(over);
+  let x=padL, top=top0, bot=bot0, k=0, pts=[[padL,top0]], ptsB=[[padL,bot0]];
+  const tip=h("div","tip");
+  o.groups.forEach((g,gi)=>{
+    const gw=g.items.length*step<minG?minG:g.items.length*step, st=gw/g.items.length, gx0=x;
+    g.items.forEach((it,i)=>{
+      const xi=x+st*0.2, xt=xi+Math.min(30,st*0.62);
+      const G=el("g",{class:"st","data-key":it.key});G.style.animationDelay=(0.25+k*0.035)+"s";
+      if(it.e>0){const t=Math.max(it.e*s,1.3);grad(id+"e"+k,top,yE,"var(--elec)");branch(G,xi,top,xt,yE,t,-1,`url(#${id}e${k})`,"var(--elec)");label(G,xt,yE-12,-1,it,it.e,it.m>0);pts.push([xi,top],[xi,top+it.e*s]);top+=it.e*s}
+      if(it.m>0){const t=Math.max(it.m*s,1.3);grad(id+"m"+k,bot,yM,"var(--mech)");branch(G,xi,bot,xt,yM,t,1,`url(#${id}m${k})`,"var(--mech)");label(G,xt,yM+18,1,it,it.m,it.e>0);ptsB.push([xi,bot],[xi,bot-it.m*s]);bot-=it.m*s}
+      const hit=el("rect",{x:x,y:0,width:st,height:H,fill:"transparent",class:"hit"});
+      hit.addEventListener("pointermove",e=>{focus(svg,o.list,it.key);show(e,it)});hit.addEventListener("pointerleave",()=>{focus(svg,o.list,null);tip.classList.remove("show")});
+      G.appendChild(hit);stg.appendChild(G);x+=st;k++;
+    });
+    if(g.id){ // part name inside the trunk; selecting it scrolls to the part
+      const P=el("g",{class:"part",tabindex:0,role:"link","aria-label":"Go to "+g.name});
+      P.appendChild(el("rect",{x:gx0+2,y:top+6,width:x-gx0-4,height:Math.max(bot-top-12,10),fill:"var(--flow)",opacity:0,rx:4}));
+      const wide=x-gx0>g.name.length*9.2;
+      const t=el("text",{class:"partname","text-anchor":"middle",x:(gx0+x)/2,y:(top+bot)/2+4},g.name.toUpperCase());
+      if(!wide)t.setAttribute("transform",`rotate(-90 ${(gx0+x)/2} ${(top+bot)/2})`);
+      P.appendChild(t);
+      const goto=()=>document.getElementById(g.id).scrollIntoView();
+      P.addEventListener("click",goto);P.addEventListener("keydown",e=>{if(e.key==="Enter")goto()});
+      over.appendChild(P);
+      if(gi>0)over.appendChild(el("line",{x1:gx0,x2:gx0,y1:top0-6,y2:bot0+6,stroke:"var(--bg)","stroke-width":2,"stroke-dasharray":"1 5","stroke-linecap":"round"}));
+    }
+  });
+  const xe=W-padR; pts.push([xe,top]); ptsB.push([xe,bot]);
+  const d="M"+pts.map(p=>p.join(",")).join("L")+"L"+ptsB.reverse().map(p=>p.join(",")).join("L")+"Z";
+  trunk.appendChild(el("path",{d,fill:`url(#${id}t)`}));
+  trunk.appendChild(el("rect",{x:padL-7,y:top0,width:7,height:T,fill:"var(--flow)",rx:2}));
+  trunk.appendChild(el("rect",{x:xe,y:top,width:7,height:bot-top,fill:"var(--flow)",rx:2}));
+  if(o.magnify)trunk.appendChild(el("line",{x1:padL+4,x2:xe-4,y1:(top+bot)/2,y2:(top+bot)/2,stroke:"var(--bg)","stroke-width":2.5,"stroke-dasharray":"1 7","stroke-linecap":"round"}));
+  end(over,padL-18,(top0+bot0)/2,"end",o.inBig,o.inSmall); end(over,xe+18,(top+bot)/2,"start",o.outBig,o.outSmall);
+  host.appendChild(svg);host.appendChild(tip);
+  return svg;
+
+  function branch(G,xa,y0,xb,yT,t,dir,fill,cap){
+    // leaves the band heading right, turns, and ends vertical at the terminal
+    const R=26, a=dir<0?y0:y0-t, b=a+t, l=xb-t/2, r=xb+t/2;
+    const dd=dir<0
+      ? `M${xa},${a}Q${l},${a} ${l},${a-R}L${l},${yT}L${r},${yT}L${r},${b-R}Q${r},${b} ${xa},${b}Z`
+      : `M${xa},${b}Q${l},${b} ${l},${b+R}L${l},${yT}L${r},${yT}L${r},${a+R}Q${r},${a} ${xa},${a}Z`;
+    G.appendChild(el("path",{d:dd,fill}));
+    G.appendChild(el("rect",{class:"cap",x:xb-Math.max(t,3)/2,y:dir<0?yT-4:yT,width:Math.max(t,3),height:4,rx:2,fill:cap}));
+  }
+  function label(G,xx,yy,dir,it,val,both){
+    const t=el("text",{x:xx,y:yy,"font-size":12.5,transform:`rotate(${dir<0?-42:42} ${xx} ${yy})`,"text-anchor":"start","dominant-baseline":"middle"});
+    t.appendChild(el("tspan",{},it.label+(both?(dir<0?" (electrical)":" (friction)"):"")));
+    t.appendChild(el("tspan",{dx:7,"font-weight":600},fl(val)));
+    G.appendChild(t);
+  }
+  function end(G,xx,yy,anchor,big,small){
+    G.appendChild(el("text",{x:xx,y:yy-2,"text-anchor":anchor,"font-size":34,class:"num"},big));
+    small.forEach((l,i)=>G.appendChild(el("text",{x:xx,y:yy+18+i*15,"text-anchor":anchor,"font-size":12,class:"dimtxt"},l)));
+  }
+  function show(e,it){
+    tip.innerHTML=`<b>${it.label}</b>${it.desc?`<span>${it.desc}</span><br>`:""}${it.e>0?`Electrical loss: ${fl(it.e)} units<br>`:""}${it.m>0?`Friction loss: ${fl(it.m)} units<br>`:""}${it.eta?`Efficiency: ${eff(it.eta)}`:""}`;
+    const r=host.getBoundingClientRect();let px=e.clientX-r.left+host.scrollLeft+16,py=e.clientY-r.top+16;
+    if(px+260>host.scrollLeft+r.width)px-=280; tip.style.left=Math.max(4,px)+"px";tip.style.top=py+"px";tip.classList.add("show");
+  }
+}
+function focus(svg,list,key){
+  svg.classList.toggle("dim",!!key);svg.querySelectorAll("g.st").forEach(g=>g.classList.toggle("on",g.dataset.key===key));
+  if(list){list.classList.toggle("dim",!!key);list.querySelectorAll(".item").forEach(i=>i.classList.toggle("on",i.dataset.key===key))}
+}
+
+/* ---------- motion ---------- */
+function play(svg){svg.classList.add("play")}
+
+/* ---------- journey: scroll position drives a camera along the diagram ---------- */
+function journey(){
+  const sec=$("#journey"), stick=$("#jstick"), track=$("#jtrack"), cap=$("#jcap"), bar=$("#jbar");
+  const items=D.stages, n=items.length, ST=250, padL=330, padR=380, HJ=600, s=2.6, top0=178, T=100*s, yE=92, yM=top0+T+78;
+  const WJ=padL+n*ST+padR, xe=padL+n*ST+10;
+  const svg=el("svg",{viewBox:`0 0 ${WJ} ${HJ}`,role:"img","aria-label":"The energy chain, component by component"});
+  const defs=el("defs");svg.appendChild(defs);
+  const grad=(gid,y1,y2,c)=>{const g=el("linearGradient",{id:gid,gradientUnits:"userSpaceOnUse",x1:0,x2:0,y1,y2});g.appendChild(el("stop",{offset:"0","stop-color":"var(--flow)","stop-opacity":.6}));g.appendChild(el("stop",{offset:".6","stop-color":c,"stop-opacity":.55}));g.appendChild(el("stop",{offset:"1","stop-color":c,"stop-opacity":.9}));defs.appendChild(g)};
+  const trunk=el("g",{});svg.appendChild(trunk); const stg=el("g",{});svg.appendChild(stg); const over=el("g",{});svg.appendChild(over);
+  let top=top0, bot=top0+T, pts=[[padL,top]], ptsB=[[padL,bot]], left=100, seg=null;
+  const stops=[{x:padL-70,start:true}];
+  items.forEach((it,i)=>{
+    const x=padL+i*ST, xi=x+56, xt=xi+52;
+    if(it.seg!==seg){seg=it.seg;const g=D.segs.find(q=>q.key===seg);
+      over.appendChild(el("line",{x1:x+14,x2:x+14,y1:top-10,y2:bot+10,stroke:"var(--bg)","stroke-width":2.5,"stroke-dasharray":"1 6","stroke-linecap":"round"}));
+      over.appendChild(el("text",{x:x+28,y:top+24,class:"partname","font-size":11},g.name.toUpperCase()))}
+    const G=el("g",{class:"st","data-i":i});
+    if(it.e>0){const t=Math.max(it.e*s,1.4);grad("je"+i,top,yE,"var(--elec)");jbranch(G,xi,top,xt,yE,t,-1,"url(#je"+i+")","var(--elec)");jlabel(G,xt,yE-30,it.short+(it.m>0?" (electrical)":""),it.e);pts.push([xi,top],[xi,top+it.e*s]);top+=it.e*s}
+    if(it.m>0){const t=Math.max(it.m*s,1.4);grad("jm"+i,bot,yM,"var(--mech)");jbranch(G,xi,bot,xt,yM,t,1,"url(#jm"+i+")","var(--mech)");jlabel(G,xt,yM+24,it.short+(it.e>0?" (friction)":""),it.m);ptsB.push([xi,bot],[xi,bot-it.m*s]);bot-=it.m*s}
+    left-=it.loss; it.left=left;
+    G.appendChild(el("text",{x:x+ST-18,y:(top+bot)/2+5,"text-anchor":"end","font-size":15,"font-weight":600,class:"left"},f1(left)));
+    stg.appendChild(G); stops.push({x:xi+40,it,i});
+  });
+  pts.push([xe,top]);ptsB.push([xe,bot]);
+  const tg=el("linearGradient",{id:"jt",x1:0,x2:1,y1:0,y2:0});tg.appendChild(el("stop",{offset:"0","stop-color":"var(--flow)","stop-opacity":.8}));tg.appendChild(el("stop",{offset:"1","stop-color":"var(--flow)","stop-opacity":.62}));defs.appendChild(tg);
+  trunk.appendChild(el("path",{d:"M"+pts.map(p=>p.join(",")).join("L")+"L"+ptsB.reverse().map(p=>p.join(",")).join("L")+"Z",fill:"url(#jt)"}));
+  trunk.appendChild(el("rect",{x:padL-8,y:top0,width:8,height:T,fill:"var(--flow)",rx:2}));
+  trunk.appendChild(el("rect",{x:xe,y:top,width:8,height:bot-top,fill:"var(--flow)",rx:2}));
+  big(padL-26,top0+T/2,"end","100",["units of energy","captured by the rotor"]); big(xe+26,(top+bot)/2,"start",f1(D.wheels),["units reach","the wheels"]);
+  stops.push({x:xe+90,end:true});
+  track.appendChild(svg);
+
+  // progress bar, one button per part
+  const segBtns=D.segs.map(g=>{const b=h("button","",g.name);b.type="button";b.style.setProperty("--n",g.stages.length);b.addEventListener("click",()=>jump(1+items.findIndex(it=>it.seg===g.key)));bar.appendChild(b);return b});
+  // anchors so the top links land on the right part
+  const anchors=D.segs.map(g=>{const a=h("span","anchor");a.id=g.id;sec.appendChild(a);return [a,1+items.findIndex(it=>it.seg===g.key)]});
+
+  let cur=-1, total=1, timer=null;
+  function layout(){
+    const vh=window.innerHeight; sec.style.height=Math.round(stops.length*0.6*vh+stick.offsetHeight)+"px";
+    total=sec.offsetHeight-stick.offsetHeight; anchors.forEach(([a,i])=>a.style.top=Math.round(i/(stops.length-1)*total)+"px"); update();
+  }
+  function jump(i){const y=sec.getBoundingClientRect().top+window.scrollY+i/(stops.length-1)*total;window.scrollTo({top:y,behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"})}
+  function update(){
+    const r=sec.getBoundingClientRect(), off=stick.getBoundingClientRect().top-r.top;
+    const p=Math.min(1,Math.max(0,off/total)), f=p*(stops.length-1), i0=Math.min(stops.length-2,Math.floor(f)); let t=f-i0; t=t*t*(3-2*t);
+    const xc=stops[i0].x+(stops[i0+1].x-stops[i0].x)*t, k=track.clientHeight/HJ, vw=track.clientWidth;
+    let tx=vw*(vw>900?0.42:0.5)-xc*k; tx=Math.min(vw>900?60:16,Math.max(vw-WJ*k-16,tx));
+    svg.style.transform=`translate3d(${tx.toFixed(1)}px,0,0)`;
+    const c=Math.round(f); if(c!==cur){cur=c;caption(stops[c]);stg.querySelectorAll("g.st").forEach(g=>g.classList.toggle("off",stops[c].it?+g.dataset.i!==stops[c].i:false))}
+    // part progress and top navigation
+    let acc=0;const fi=f-1; D.segs.forEach((g,gi)=>{const m=g.stages.length,pp=Math.min(1,Math.max(0,(fi-acc+0.5)/m));segBtns[gi].style.setProperty("--p",pp);segBtns[gi].classList.toggle("on",stops[c].it&&stops[c].it.seg===g.key);acc+=m});
+    const inJ=r.top<window.innerHeight*0.5&&r.bottom>window.innerHeight*0.5, ab=document.getElementById("about").getBoundingClientRect().top<window.innerHeight*0.6;
+    const id=ab?"about":inJ?(stops[c].it?D.segs.find(g=>g.key===stops[c].it.seg).id:(stops[c].end?"vehicle":"turbine")):"overview";
+    document.querySelectorAll("#nav a").forEach(a=>a.setAttribute("aria-current",String(a.getAttribute("href")==="#"+id)));
+  }
+  function caption(st){
+    let html;
+    if(st.start)html=`<div><p class="k">Start</p><h3>At the rotor shaft</h3><p>The blades have turned wind into rotation. Call the energy in the shaft 100 units and follow it from here.</p></div><div class="jnums"><div><b>100</b><span>units to begin with</span></div></div>`;
+    else if(st.end)html=`<div><p class="k">Arrival</p><h3>At the wheels</h3><p>${f1(D.wheels)} of the 100 units arrive as motion. ${f1(D.totE)} were lost as electrical heat and ${f1(D.totM)} to friction.</p></div><div class="jnums"><div><b>${f1(D.wheels)}</b><span>units reach the wheels</span></div></div>`;
+    else{const it=st.it,g=D.segs.find(q=>q.key===it.seg);
+      html=`<div><p class="k">${g.name} · stop ${st.i+1} of ${n}</p><h3>${it.name.replace(/ \(.*\)$/,"")}</h3><p>${DESC[it.key]||""}</p>${it.subs.length?`<div class="subs">${it.subs.map(x=>`<span>${x.name} <b>${fl(x.loss)}</b></span>`).join("")}</div>`:""}</div>
+      <div class="jnums"><div><b>${fl(it.loss)}</b><span>units lost here</span></div><div><b>${f1(it.left)}</b><span>still on the way</span></div></div>`}
+    clearTimeout(timer);cap.classList.add("swap");timer=setTimeout(()=>{cap.innerHTML=html;cap.classList.remove("swap")},cap.innerHTML?150:0);
+  }
+  let raf=0;const onScroll=()=>{if(!raf)raf=requestAnimationFrame(()=>{raf=0;update()})};
+  window.addEventListener("scroll",onScroll,{passive:true});window.addEventListener("resize",layout);
+  cap.innerHTML="";layout();
+
+  function jbranch(G,xa,y0,xb,yT,t,dir,fill,capc){
+    const R=34, a=dir<0?y0:y0-t, b=a+t, l=xb-t/2, r=xb+t/2;
+    const dd=dir<0?`M${xa},${a}Q${l},${a} ${l},${a-R}L${l},${yT}L${r},${yT}L${r},${b-R}Q${r},${b} ${xa},${b}Z`:`M${xa},${b}Q${l},${b} ${l},${b+R}L${l},${yT}L${r},${yT}L${r},${a+R}Q${r},${a} ${xa},${a}Z`;
+    G.appendChild(el("path",{d:dd,fill}));
+    G.appendChild(el("rect",{x:xb-Math.max(t,4)/2,y:dir<0?yT-5:yT,width:Math.max(t,4),height:5,rx:2.5,fill:capc}));
+  }
+  function jlabel(G,xx,yy,name,val){
+    G.appendChild(el("text",{x:xx,y:yy,"text-anchor":"middle","font-size":14},name));
+    G.appendChild(el("text",{x:xx,y:yy+19,"text-anchor":"middle","font-size":15,"font-weight":600},fl(val)));
+  }
+  function big(xx,yy,anchor,num,lines){
+    over.appendChild(el("text",{x:xx,y:yy,"text-anchor":anchor,"font-size":64,class:"num"},num));
+    lines.forEach((l,i)=>over.appendChild(el("text",{x:xx,y:yy+26+i*19,"text-anchor":anchor,"font-size":15,class:"dimtxt"},l)));
+  }
+}
+})();
+</script>
+</body>
+</html>
