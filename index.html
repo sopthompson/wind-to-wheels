@@ -199,9 +199,9 @@ footer p{max-width:84ch}
     <div class="key">
       <span><i style="background:var(--flow)"></i>Energy still on its way</span>
       <span><i style="background:var(--elec)"></i>Lost as electrical heat</span>
-      <span><i style="background:var(--mech)"></i>Lost to friction</span>
+      <span><i style="background:var(--mech)"></i>Frictional loss</span>
     </div>
-    <p class="small">Widths are to scale. Losses to the top right are electrical heat; losses to the bottom right are friction. The chain is one real example: the London Array wind farm, the British grid and a Tesla Model 3. Select any component for its details.</p>
+    <p class="small">Widths are to scale. Losses to the top right are electrical heat; losses to the bottom right are frictional losses. The chain is one real example: the London Array wind farm, the British grid and a Tesla Model 3. Select any component for its details.</p>
   </section>
 
   <section id="travel" style="padding-bottom:1.6rem">
@@ -296,13 +296,13 @@ function init(){
   const top=D.stages.slice().sort((a,b)=>b.loss-a.loss)[0], H=D.head;
   $("#three").innerHTML=[
    [f1(D.wheels),"units reach the wheels","Of every 100 units of energy the rotor captures, about "+Math.round(D.wheels)+" arrive at the road. The likely range is "+f1(H.rotor_captured_to_wheels.p05*100)+" to "+f1(H.rotor_captured_to_wheels.p95*100)+"."],
-   [f1(D.totE)+" : "+f1(D.totM),"electrical heat against friction","Most of the loss is electrical: heat in cables, transformers and power electronics. Friction in bearings and gears takes about "+(D.totM/(D.totE+D.totM)>0.225?"a quarter":"a fifth")+" of what is lost."],
+   [f1(D.totE)+" : "+f1(D.totM),"electrical loss against frictional loss","Most of the loss is electrical: heat in cables, transformers and power electronics. Friction in bearings and gears takes about "+(D.totM/(D.totE+D.totM)>0.225?"a quarter":"a fifth")+" of what is lost."],
    [f1(top.loss),"units lost in charging","The largest single step is not in the turbine or the grid. It is the last one before the battery: charging the car at home."]
   ].map(x=>`<div><b>${x[0]}</b><h3>${x[1]}</h3><p>${x[2]}</p></div>`).join("");
   const Y=D.scale, N=v=>Math.round(v).toLocaleString("en-GB"), I=Y.inputs;
   $("#yearbig").innerHTML=[
    [(Y.cars/1e6).toFixed(1)+" million","cars could run on London Array"],
-   [N(Y.friction_GWh)+" GWh","lost to friction each year","£"+Math.round(Y.friction_gbp_m)+" million","what that energy is worth each year"],
+   [N(Y.friction_GWh)+" GWh","frictional loss each year","£"+Math.round(Y.friction_gbp_m)+" million","what that energy is worth each year"],
    [N(Y.electrical_GWh)+" GWh","lost as electrical heat each year","£"+Math.round(Y.electrical_gbp_m)+" million","what that energy is worth each year"]
   ].map(x=>`<div><b>${x[0]}</b><h3>${x[1]}</h3>${x[2]?`<b style="margin-top:1.1rem">${x[2]}</b><h3>${x[3]}</h3>`:""}</div>`).join("");
   $("#yearnote").textContent="Assumptions: London Array at its lifetime capacity factor of "+(I.capacity_factor*100).toFixed(1)+"%; "+N(I.miles_per_car)+" miles per car per year (England average, 2024); "+I.wh_per_km+" Wh per km from the battery; each loss valued where it occurs: at the wholesale price of £"+I.wholesale_gbp_mwh.toFixed(0)+" per MWh (2025 average) before the home meter, and at the home tariff of "+I.retail_p_kwh.toFixed(1)+"p per kWh (price cap, late 2026) after it.";
@@ -310,7 +310,7 @@ function init(){
   $("#natlead").textContent="Suppose "+Math.round(Z.inputs.ev_share*100)+"% of cars are electric by "+Z.inputs.year+", and wind power runs all of them.";
   $("#natbig").innerHTML=[
    [Z.cars_m+" million","electric cars on the road",Z.wind_TWh.toFixed(0)+" TWh","wind power needed each year"],
-   [Z.friction_TWh.toFixed(1)+" TWh","lost to friction each year",bn(Z.friction_gbp_m),"what that energy is worth each year"],
+   [Z.friction_TWh.toFixed(1)+" TWh","frictional loss each year",bn(Z.friction_gbp_m),"what that energy is worth each year"],
    [Z.electrical_TWh.toFixed(1)+" TWh","lost as electrical heat each year",bn(Z.electrical_gbp_m),"what that energy is worth each year"]
   ].map(x=>`<div><b>${x[0]}</b><h3>${x[1]}</h3><b style="margin-top:1.1rem">${x[2]}</b><h3>${x[3]}</h3></div>`).join("");
   $("#natnote").textContent="Assumptions: the Climate Change Committee's pathway of about "+Math.round(Z.inputs.ev_share*100)+"% electric cars by "+Z.inputs.year+"; a fleet of "+Z.inputs.cars_total_m.toFixed(1)+" million cars, as at the end of 2025; every car and every wind farm like the ones in this study; the same mileage and prices as above. Britain's plan for 2030 is "+Z.inputs.wind_2030_GW+".";
@@ -387,7 +387,7 @@ function diagram(host,o){
   }
   function label(G,xx,yy,dir,it,val,both){
     const t=el("text",{x:xx,y:yy,"font-size":12.5,transform:`rotate(${dir<0?-42:42} ${xx} ${yy})`,"text-anchor":"start","dominant-baseline":"middle"});
-    t.appendChild(el("tspan",{},it.label+(both?(dir<0?" (electrical)":" (friction)"):"")));
+    t.appendChild(el("tspan",{},it.label+(both?(dir<0?" (electrical)":" (frictional)"):"")));
     t.appendChild(el("tspan",{dx:7,"font-weight":600},fl(val)));
     G.appendChild(t);
   }
@@ -396,7 +396,7 @@ function diagram(host,o){
     small.forEach((l,i)=>G.appendChild(el("text",{x:xx,y:yy+18+i*15,"text-anchor":anchor,"font-size":12,class:"dimtxt"},l)));
   }
   function show(e,it){
-    tip.innerHTML=`<b>${it.label}</b>${it.desc?`<span>${it.desc}</span><br>`:""}${it.e>0?`Electrical loss: ${fl(it.e)} units<br>`:""}${it.m>0?`Friction loss: ${fl(it.m)} units<br>`:""}${it.eta?`Efficiency: ${eff(it.eta)}`:""}`;
+    tip.innerHTML=`<b>${it.label}</b>${it.desc?`<span>${it.desc}</span><br>`:""}${it.e>0?`Electrical loss: ${fl(it.e)} units<br>`:""}${it.m>0?`Frictional loss: ${fl(it.m)} units<br>`:""}${it.eta?`Efficiency: ${eff(it.eta)}`:""}`;
     const r=host.getBoundingClientRect();let px=e.clientX-r.left+host.scrollLeft+16,py=e.clientY-r.top+16;
     if(o.link)tip.innerHTML+="<br><span>Select for details</span>";
     if(px+260>host.scrollLeft+r.width)px-=280; tip.style.left=Math.max(4,px)+"px";tip.style.top=py+"px";tip.classList.add("show");
@@ -410,7 +410,7 @@ function focus(svg,list,key){
 /* ---------- opening diagram as an image with hotspots ---------- */
 function posterTop(host){
   const wrap=h("div","poster"), tip=h("div","tip");
-  wrap.innerHTML='<img class="lt" src="sankey_light.svg?v=61d1c973" alt="Sankey diagram: of 100 units of energy captured by the rotor, '+f1(D.wheels)+' reach the wheels, '+f1(D.totE)+' are lost as electrical heat and '+f1(D.totM)+' to friction."><img class="dk" src="sankey_dark.svg?v=61d1c973" alt="">';
+  wrap.innerHTML='<img class="lt" src="sankey_light.svg?v=61d1c973" alt="Sankey diagram: of 100 units of energy captured by the rotor, '+f1(D.wheels)+' reach the wheels, '+f1(D.totE)+' are lost as electrical heat and '+f1(D.totM)+' as frictional loss."><img class="dk" src="sankey_dark.svg?v=61d1c973" alt="">';
   host.appendChild(wrap);host.appendChild(tip);
   const key=document.querySelector("#overview .key"); if(key)key.hidden=true;
   fetch("sankey_nodes.json?v=61d1c973").then(r=>r.json()).then(j=>{
@@ -435,10 +435,10 @@ const VEH="A share of one published measurement: a Tesla Model 3 delivers 84% of
 const MODEL={
  main_bearing:"A bearing friction model with rolling, sliding, seal and drag terms, for two spherical roller bearings. Loads come from the rotor's thrust and weight at each wind speed. The bearing size is assumed.",
  gearbox:"Each of the three gear stages is modelled with standard published formulas: friction where the teeth mesh, bearing friction, oil churning and seals. The gear and bearing data come from a published 2.5 MW gearbox, scaled up to this turbine. A simpler published model that treats the gearbox as one unit gives a similar total, about 3.6 units.",
- generator:"A fixed loss in the iron core plus a copper loss that rises with the square of power, sized from published data for induction generators. Bearing friction and windage are estimated separately.",
+ generator:"A fixed no-load loss plus a load loss that rises with the square of power, fitted to a published efficiency curve for induction generators. Bearing friction and windage are estimated separately.",
  tower_cable:"The AC resistance of the low-voltage cables that run down the tower, at operating temperature. Loss rises with the square of the current.",
  converter:"A published loss curve for a full-scale converter: a small fixed loss plus a loss in proportion to power.",
- pitch_yaw:"A constant average drive power of 0.25% of rated power (0.2 to 0.3%), a published figure for the pitch and yaw systems. We count it as friction; that attribution is our choice.",
+ pitch_yaw:"A constant average drive power of 0.25% of rated power (0.2 to 0.3%), a published figure for the pitch and yaw systems. We count it as a frictional loss; that attribution is our choice.",
  wt_transformer:"A fixed core loss plus a winding loss that rises with the square of power, from the specification of a comparable turbine transformer.",
  array_cable:"An AC cable model for strings of turbines. The current adds up along each string towards the substation. The cable sizes are assumed, because they are not published.",
  offshore_substation:"A transformer model: a fixed core loss plus a winding loss that rises with the square of power, set to meet the efficiency standard for its year.",
@@ -469,7 +469,7 @@ const TAKE={
  battery_discharge:"Cold raises the battery's resistance. At 0 °C this loss is roughly three times larger in the model's cold case.",
  auxiliaries:"A steady drain of a few hundred watts adds up over a journey.",
  power_unit:"The motor and inverter are most efficient at steady speed and less so in stop-start driving.",
- ev_transmission:"The largest friction loss in the chain, and the least certain number on this page.",
+ ev_transmission:"The largest frictional loss in the chain, and the least certain number on this page.",
  friction_brakes:"Regenerative braking recovers most braking energy, so little is left for the friction brakes."};
 function closeDetails(){const d=$("#drawer");d.classList.remove("open");d.setAttribute("aria-hidden","true")}
 function details(it){
@@ -534,7 +534,7 @@ function journey(){
       over.appendChild(el("text",{x:x+28,y:top+it.e*s+26,class:"partname","font-size":11},g.name.toUpperCase()))}
     const G=el("g",{class:"st","data-i":i});
     if(it.e>0){const t=Math.max(it.e*s,1.4);grad("je"+i,top,yE,"var(--elec)");jbranch(G,xi,top,xt,yE,t,-1,"url(#je"+i+")","var(--elec)");jlabel(G,xt,yE-30,it.short+(it.m>0?" (electrical)":""),it.e);pts.push([xi,top],[xi,top+it.e*s]);top+=it.e*s}
-    if(it.m>0){const t=Math.max(it.m*s,1.4);grad("jm"+i,bot,yM,"var(--mech)");jbranch(G,xi,bot,xt,yM,t,1,"url(#jm"+i+")","var(--mech)");jlabel(G,xt,yM+24,it.short+(it.e>0?" (friction)":""),it.m);ptsB.push([xi,bot],[xi,bot-it.m*s]);bot-=it.m*s}
+    if(it.m>0){const t=Math.max(it.m*s,1.4);grad("jm"+i,bot,yM,"var(--mech)");jbranch(G,xi,bot,xt,yM,t,1,"url(#jm"+i+")","var(--mech)");jlabel(G,xt,yM+24,it.short+(it.e>0?" (frictional)":""),it.m);ptsB.push([xi,bot],[xi,bot-it.m*s]);bot-=it.m*s}
     left-=it.loss; it.left=left;
     G.appendChild(el("text",{x:x+ST-18,y:(top+bot)/2+5,"text-anchor":"end","font-size":15,"font-weight":600,class:"left"},f1(left)));
     stg.appendChild(G); stops.push({x:xi+40,it,i});
@@ -578,9 +578,9 @@ function journey(){
   function caption(st){
     let html;
     if(st.start)html=`<div><p class="k">Start</p><h3>At the rotor shaft</h3><p>The blades have turned wind into rotation. Call the energy in the shaft 100 units and follow it from here.</p></div><div class="jnums"><div><b>100</b><span>units to begin with</span></div></div>`;
-    else if(st.end)html=`<div><p class="k">Arrival</p><h3>At the wheels</h3><p>${f1(D.wheels)} of the 100 units arrive as motion. ${f1(D.totE)} were lost as electrical heat and ${f1(D.totM)} to friction.</p></div><div class="jnums"><div><b>${f1(D.wheels)}</b><span>units reach the wheels</span></div></div>`;
+    else if(st.end)html=`<div><p class="k">Arrival</p><h3>At the wheels</h3><p>${f1(D.wheels)} of the 100 units arrive as motion. ${f1(D.totE)} were lost as electrical heat and ${f1(D.totM)} as frictional loss.</p></div><div class="jnums"><div><b>${f1(D.wheels)}</b><span>units reach the wheels</span></div></div>`;
     else{const it=st.it,g=D.segs.find(q=>q.key===it.seg);
-      html=`<div><p class="k">${g.name} · stop ${st.i+1} of ${n}</p><h3>${it.name.replace(/ \(.*\)$/,"")}</h3><p>${DESC[it.key]||""}</p><button type="button" class="more">Further details</button>${it.subs.length?`<div class="subs">${it.subs.map(x=>`<span>${x.name} <b>${fl(x.loss)}</b></span>`).join("")}</div>`:""}</div>
+      html=`<div><p class="k">${g.name} · stop ${st.i+1} of ${n}</p><h3>${it.name.replace(/ \(.*\)$/,"")}</h3><p>${DESC[it.key]||""}</p><button type="button" class="more">Further details</button>${(it.key==="gearbox"&&it.subs.length)?`<div class="subs">${it.subs.map(x=>`<span>${x.name} <b>${fl(x.loss)}</b></span>`).join("")}</div>`:""}</div>
       <div class="jnums"><div><b>${fl(it.loss)}</b><span>units lost here</span></div><div><b>${f1(it.left)}</b><span>still on the way</span></div></div>`}
     clearTimeout(timer);cap.classList.add("swap");timer=setTimeout(()=>{cap.innerHTML=html;cap.classList.remove("swap")},cap.innerHTML?150:0);
   }
