@@ -152,6 +152,10 @@ svg text.left{fill:#fff;opacity:.92}
 .item .ef{font-size:.76rem;color:var(--ink2);text-align:right;font-variant-numeric:tabular-nums}
 
 /* notes */
+.lead-p{color:var(--ink2);max-width:66ch;font-size:1.02rem}
+.pair{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;align-items:baseline;font-size:.93rem}
+.pair b{font-variant-numeric:tabular-nums;font-weight:600;white-space:nowrap}
+.pair span{color:var(--ink2)}
 .three{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:2rem 3rem}
 .three>div{display:flex;flex-direction:column;gap:.5rem;min-width:0}
 .three b{font-family:var(--display);font-weight:400;font-size:2.6rem;line-height:1;font-variant-numeric:tabular-nums}
@@ -205,7 +209,16 @@ footer p{max-width:84ch}
 </section>
 
 <div class="in">
-  <section id="notice" style="border-top:0">
+  <section id="year" style="border-top:0">
+    <p class="kicker">In a year</p>
+    <h2>What the losses add up to</h2>
+    <p class="lead-p">Suppose every unit of electricity from London Array went to electric cars. In reality it does not: wind power flows into a shared grid, and cars charge from whatever is on it. But the thought experiment lets every loss in the chain be counted on the same footing.</p>
+    <div class="three" id="yearbig"></div>
+    <div class="about" id="yearsmall"></div>
+    <p class="small" id="yearnote"></p>
+  </section>
+
+  <section id="notice">
     <p class="kicker">In short</p>
     <h2>Three things to notice</h2>
     <div class="three" id="three"></div>
@@ -245,7 +258,7 @@ const PART={
  vehicle:["Part five","In the car","The battery, inverter, motor and reduction gear turn stored energy into motion. Friction in the driveline is the largest loss here, and also the least certain number on this page."]};
 const NAVID={turbine:"turbine","wind-farm":"wind-farm",grid:"grid",charging:"charging",vehicle:"vehicle"};
 
-fetch("data.json").then(r=>r.json()).then(d=>{D=d;init()}).catch(()=>{$("#fig-full").textContent="The data did not load. Reload the page."});
+fetch("data.json?v=d1bff9f4").then(r=>r.json()).then(d=>{D=d;init()}).catch(()=>{$("#fig-full").textContent="The data did not load. Reload the page."});
 
 const f1=v=>v.toFixed(1), fl=v=>v>=1?v.toFixed(1):v>=0.1?v.toFixed(2):v.toFixed(2);
 const eff=x=>(x*100).toFixed(x>0.995?2:1)+"%";
@@ -269,6 +282,15 @@ function init(){
    [f1(D.totE)+" : "+f1(D.totM),"electrical heat against friction","Most of the loss is electrical: heat in cables, transformers and power electronics. Friction in bearings and gears takes about a fifth of what is lost."],
    [f1(top.loss),"units lost in charging","The largest single step is not in the turbine or the grid. It is the last one before the battery: charging the car at home."]
   ].map(x=>`<div><b>${x[0]}</b><h3>${x[1]}</h3><p>${x[2]}</p></div>`).join("");
+  const Y=D.scale, N=v=>Math.round(v).toLocaleString("en-GB"), I=Y.inputs;
+  $("#yearbig").innerHTML=[
+   [(Y.cars/1e6).toFixed(1)+" million","cars could run on London Array","The farm delivers about "+N(Y.metered_GWh)+" GWh a year. After every loss on the way, that is enough for about "+(Y.cars/1e6).toFixed(1)+" million cars driving an average distance."],
+   [N(Y.friction_GWh)+" GWh","lost to friction each year","Bearings, gears and seals in the turbines and the cars turn this much into heat. It is the energy that would run about "+N(Y.friction_cars)+" more cars."],
+   [N(Y.electrical_GWh)+" GWh","lost as electrical heat each year","Generators, cables, transformers, chargers, batteries and motors lose nearly four times as much. It would run about "+N(Y.electrical_cars)+" more cars."]
+  ].map(x=>`<div><b>${x[0]}</b><h3>${x[1]}</h3><p>${x[2]}</p></div>`).join("");
+  $("#yearsmall").innerHTML=`<div><h3>For one turbine</h3><div class="pair"><b>${N(Y.turbine_friction_MWh)} MWh</b><span>lost to friction in its bearings and gearbox each year</span><b>£${N(Y.turbine_friction_gbp)}</b><span>what that energy would sell for at the wholesale price</span><b>£${Y.farm_friction_gbp_m} million</b><span>the same loss across all ${I.turbines} turbines</span></div></div>
+   <div><h3>For one car</h3><div class="pair"><b>${N(Y.car_wall_kWh)} kWh</b><span>drawn from the wall each year</span><b>${N(Y.car_charging_loss_kWh)} kWh</b><span>lost in charging, about £${Y.car_charging_loss_gbp} on a home tariff</span><b>${N(Y.car_friction_kWh)} kWh</b><span>lost to friction in the car, about £${Y.car_friction_gbp} of electricity</span><b>${N(Y.car_rotor_kWh)} kWh</b><span>what a rotor must capture to drive the car for the year</span></div></div>`;
+  $("#yearnote").textContent="These are totals, not savings: no gearbox or cable can be made loss-free, and only part of each loss could be recovered. Assumptions: London Array at its lifetime capacity factor of "+(I.capacity_factor*100).toFixed(1)+"%; "+N(I.miles_per_car)+" miles per car per year (England average, 2024); "+I.wh_per_km+" Wh per km from the battery; wholesale electricity at £"+I.wholesale_gbp_mwh.toFixed(0)+" per MWh (2025 average); home electricity at "+I.retail_p_kwh.toFixed(1)+"p per kWh (price cap, late 2026).";
   const c={High:0,Medium:0,Low:0};D.stages.forEach(s=>c[s.conf]++);
   $("#sure").textContent="These are estimates. About half of the "+D.stages.length+" component values rest on assumed inputs, such as gear and bearing dimensions that manufacturers do not publish. The vehicle total comes from one published measurement. The paper sets out each source and its uncertainty.";
 }
@@ -407,6 +429,7 @@ function details(it){
    <div class="facts"><div><b>${eff(it.eta)}</b><span>efficiency, averaged over a year</span></div><div><b>${eff(it.p05)} to ${eff(it.p95)}</b><span>likely range</span></div><div><b>${fl(it.loss)}</b><span>units lost of the original 100</span></div><div><b>${it.conf}</b><span>confidence in this value</span></div></div>
    <div><h4>How it is modelled</h4><p>${MODEL[it.key]||""}</p></div>
    ${it.curve?`<div><h4>Efficiency against wind speed</h4><div class="chart" id="dchart"></div><p class="read" id="dread">Move over the curve to read values. The shaded band is the low to high case. Above 14 m/s the turbine is at full power and the value stays constant.</p></div>`:""}
+   ${it.curve?"":`<div><h4>Efficiency curve</h4><p class="foot">None for this stage. Its value does not change with wind speed, so there is no curve to show.</p></div>`}
    ${TAKE[it.key]?`<div><h4>Takeaway</h4><p class="take">${TAKE[it.key]}</p></div>`:""}
    <p class="foot">The full method, sources and uncertainty analysis are in the technical paper, which is in preparation.</p>`;
   d.querySelector(".x").addEventListener("click",closeDetails);
@@ -497,6 +520,7 @@ function journey(){
     // part progress and top navigation
     let acc=0;const fi=f-1; D.segs.forEach((g,gi)=>{const m=g.stages.length,pp=Math.min(1,Math.max(0,(fi-acc+0.5)/m));segBtns[gi].style.setProperty("--p",pp);segBtns[gi].classList.toggle("on",stops[c].it&&stops[c].it.seg===g.key);acc+=m});
     const inJ=r.top<window.innerHeight*0.5&&r.bottom>window.innerHeight*0.5, ab=document.getElementById("about").getBoundingClientRect().top<window.innerHeight*0.6;
+    if(!inJ)closeDetails();
     const id=ab?"about":inJ?(stops[c].it?D.segs.find(g=>g.key===stops[c].it.seg).id:(stops[c].end?"vehicle":"turbine")):"overview";
     document.querySelectorAll("#nav a").forEach(a=>a.setAttribute("aria-current",String(a.getAttribute("href")==="#"+id)));
   }
@@ -509,7 +533,7 @@ function journey(){
       <div class="jnums"><div><b>${fl(it.loss)}</b><span>units lost here</span></div><div><b>${f1(it.left)}</b><span>still on the way</span></div></div>`}
     clearTimeout(timer);cap.classList.add("swap");timer=setTimeout(()=>{cap.innerHTML=html;cap.classList.remove("swap")},cap.innerHTML?150:0);
   }
-  let raf=0;const onScroll=()=>{if(!raf)raf=requestAnimationFrame(()=>{raf=0;update()})};
+  const onScroll=()=>update();
   window.addEventListener("scroll",onScroll,{passive:true});window.addEventListener("resize",layout);
   cap.addEventListener("click",e=>{if(e.target.closest(".more")&&stops[cur]&&stops[cur].it)details(stops[cur].it)});
   cap.innerHTML="";layout();
