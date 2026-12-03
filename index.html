@@ -284,7 +284,7 @@ const PART={
  vehicle:["Part five","In the car","The battery, inverter, motor and reduction gear turn stored energy into motion. Friction in the driveline is the largest loss here, and also the least certain number on this page."]};
 const NAVID={turbine:"turbine","wind-farm":"wind-farm",grid:"grid",charging:"charging",vehicle:"vehicle"};
 
-fetch("data.json?v=f5ef58f2").then(r=>r.json()).then(d=>{D=d;init()}).catch(()=>{$("#fig-full").textContent="The data did not load. Reload the page."});
+fetch("data.json?v=c67b0d5d").then(r=>r.json()).then(d=>{D=d;init()}).catch(()=>{$("#fig-full").textContent="The data did not load. Reload the page."});
 
 const f1=v=>v.toFixed(1), fl=v=>v>=1?v.toFixed(1):v>=0.1?v.toFixed(2):v.toFixed(2);
 const eff=x=>(x*100).toFixed(x>0.995?2:1)+"%";
@@ -456,17 +456,17 @@ function phoneTop(host){
   host.appendChild(svg);
   const a=document.createElement("a");a.className="full";a.target="_blank";a.rel="noopener";a.textContent="See every component in one diagram";
   const dark=()=>{const t=document.documentElement.getAttribute("data-theme");return t?t==="dark":matchMedia("(prefers-color-scheme: dark)").matches};
-  a.href="sankey_light.svg?v=f5ef58f2";a.addEventListener("click",()=>{a.href=dark()?"sankey_dark.svg?v=f5ef58f2":"sankey_light.svg?v=f5ef58f2"});
+  a.href="sankey_light.svg?v=c67b0d5d";a.addEventListener("click",()=>{a.href=dark()?"sankey_dark.svg?v=c67b0d5d":"sankey_light.svg?v=c67b0d5d"});
   host.appendChild(a);
 }
 
 /* ---------- opening diagram as an image with hotspots ---------- */
 function posterTop(host){
   const wrap=h("div","poster"), tip=h("div","tip");
-  wrap.innerHTML='<img class="lt" src="sankey_light.svg?v=f5ef58f2" alt="Sankey diagram: of 100 units of energy captured by the rotor, '+f1(D.wheels)+' reach the wheels, '+f1(D.totE)+' are lost as electrical heat and '+f1(D.totM)+' as frictional loss."><img class="dk" src="sankey_dark.svg?v=f5ef58f2" alt="">';
+  wrap.innerHTML='<img class="lt" src="sankey_light.svg?v=c67b0d5d" alt="Sankey diagram: of 100 units of energy captured by the rotor, '+f1(D.wheels)+' reach the wheels, '+f1(D.totE)+' are lost as electrical heat and '+f1(D.totM)+' as frictional loss."><img class="dk" src="sankey_dark.svg?v=c67b0d5d" alt="">';
   host.appendChild(wrap);host.appendChild(tip);
   const key=document.querySelector("#overview .key"); if(key)key.hidden=true;
-  fetch("sankey_nodes.json?v=f5ef58f2").then(r=>r.json()).then(j=>{
+  fetch("sankey_nodes.json?v=c67b0d5d").then(r=>r.json()).then(j=>{
     j.nodes.filter(n=>n.key).forEach(n=>{
       const st=D.stages.find(q=>q.key===n.key); if(!st)return;
       const b=document.createElement("button");b.type="button";b.setAttribute("aria-label",n.label+": see details");
@@ -487,7 +487,7 @@ const DIST="A share of Britain's distribution losses. A published study of Briti
 const VEH="A share of one published measurement: a Tesla Model 3 delivers 84% of its battery energy to the road on the WLTC test cycle. The split between components comes from a drive-cycle model and is indicative.";
 const MODEL={
  main_bearing:"A bearing friction model with rolling, sliding, seal and drag terms, for two spherical roller bearings. Loads come from the rotor's thrust and weight at each wind speed. The bearing size is assumed.",
- gearbox:"Each of the three gear stages is modelled with standard published formulas: friction where the teeth mesh, bearing friction, oil churning and seals. The gear and bearing data come from a published 2.5 MW gearbox, scaled up to this turbine. A simpler published model that treats the gearbox as one unit gives a similar total, about 3.6 units.",
+ gearbox:"The total comes from a published model that treats the gearbox as one unit: a fixed loss plus a loss that grows with load. A component-level calculation then divides that total between its causes: friction where the teeth mesh, bearing friction, oil churning and seals. That calculation uses standard published formulas and the gear and bearing data of a published 2.5 MW gearbox, scaled up to this turbine.",
  generator:"A fixed no-load loss plus a load loss that rises with the square of power, fitted to a published efficiency curve for induction generators. Bearing friction and windage are estimated separately.",
  tower_cable:"The AC resistance of the low-voltage cables that run down the tower, at operating temperature. Loss rises with the square of the current.",
  converter:"A published loss curve for a full-scale converter: a small fixed loss plus a loss in proportion to power.",
@@ -633,7 +633,7 @@ function journey(){
     if(st.start)html=`<div><p class="k">Start</p><h3>At the rotor shaft</h3><p>The blades have turned wind into rotation. Call the energy in the shaft 100 units and follow it from here.</p></div><div class="jnums"><div><b>100</b><span>units to begin with</span></div></div>`;
     else if(st.end)html=`<div><p class="k">Arrival</p><h3>At the wheels</h3><p>${f1(D.wheels)} of the 100 units arrive as motion. ${f1(D.totE)} were lost as electrical heat and ${f1(D.totM)} as frictional loss.</p></div><div class="jnums"><div><b>${f1(D.wheels)}</b><span>units reach the wheels</span></div></div>`;
     else{const it=st.it,g=D.segs.find(q=>q.key===it.seg);
-      html=`<div><p class="k">${g.name} · stop ${st.i+1} of ${n}</p><h3>${it.name.replace(/ \(.*\)$/,"")}</h3><p>${DESC[it.key]||""}</p><button type="button" class="more">Further details</button>${(it.key==="gearbox"&&it.subs.length)?`<div class="subs">${it.subs.map(x=>`<span>${x.name} <b>${fl(x.loss)}</b></span>`).join("")}</div>`:""}</div>
+      html=`<div><p class="k">${g.name} · stop ${st.i+1} of ${n}</p><h3>${it.name.replace(/ \(.*\)$/,"")}</h3><p>${DESC[it.key]||""}</p><button type="button" class="more">Further details</button>${((it.key==="gearbox"||it.key==="ev_transmission")&&it.subs.length)?`<div class="subs">${it.key==="ev_transmission"?`<span>Indicative split:</span>`:""}${it.subs.map(x=>`<span>${x.name} <b>${x.loss==null?"not quantified":fl(x.loss)}</b></span>`).join("")}</div>`:""}</div>
       <div class="jnums"><div><b>${fl(it.loss)}</b><span>units lost here</span></div><div><b>${f1(it.left)}</b><span>still on the way</span></div></div>`}
     clearTimeout(timer);cap.classList.add("swap");timer=setTimeout(()=>{cap.innerHTML=html;cap.classList.remove("swap")},cap.innerHTML?150:0);
   }
