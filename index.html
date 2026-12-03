@@ -273,7 +273,7 @@ const PART={
  vehicle:["Part five","In the car","The battery, inverter, motor and reduction gear turn stored energy into motion. Friction in the driveline is the largest loss here, and also the least certain number on this page."]};
 const NAVID={turbine:"turbine","wind-farm":"wind-farm",grid:"grid",charging:"charging",vehicle:"vehicle"};
 
-fetch("data.json?v=61d1c973").then(r=>r.json()).then(d=>{D=d;init()}).catch(()=>{$("#fig-full").textContent="The data did not load. Reload the page."});
+fetch("data.json?v=f5ef58f2").then(r=>r.json()).then(d=>{D=d;init()}).catch(()=>{$("#fig-full").textContent="The data did not load. Reload the page."});
 
 const f1=v=>v.toFixed(1), fl=v=>v>=1?v.toFixed(1):v>=0.1?v.toFixed(2):v.toFixed(2);
 const eff=x=>(x*100).toFixed(x>0.995?2:1)+"%";
@@ -410,10 +410,10 @@ function focus(svg,list,key){
 /* ---------- opening diagram as an image with hotspots ---------- */
 function posterTop(host){
   const wrap=h("div","poster"), tip=h("div","tip");
-  wrap.innerHTML='<img class="lt" src="sankey_light.svg?v=61d1c973" alt="Sankey diagram: of 100 units of energy captured by the rotor, '+f1(D.wheels)+' reach the wheels, '+f1(D.totE)+' are lost as electrical heat and '+f1(D.totM)+' as frictional loss."><img class="dk" src="sankey_dark.svg?v=61d1c973" alt="">';
+  wrap.innerHTML='<img class="lt" src="sankey_light.svg?v=f5ef58f2" alt="Sankey diagram: of 100 units of energy captured by the rotor, '+f1(D.wheels)+' reach the wheels, '+f1(D.totE)+' are lost as electrical heat and '+f1(D.totM)+' as frictional loss."><img class="dk" src="sankey_dark.svg?v=f5ef58f2" alt="">';
   host.appendChild(wrap);host.appendChild(tip);
   const key=document.querySelector("#overview .key"); if(key)key.hidden=true;
-  fetch("sankey_nodes.json?v=61d1c973").then(r=>r.json()).then(j=>{
+  fetch("sankey_nodes.json?v=f5ef58f2").then(r=>r.json()).then(j=>{
     j.nodes.filter(n=>n.key).forEach(n=>{
       const st=D.stages.find(q=>q.key===n.key); if(!st)return;
       const b=document.createElement("button");b.type="button";b.setAttribute("aria-label",n.label+": see details");
