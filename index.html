@@ -249,7 +249,7 @@ const $=s=>document.querySelector(s), NS="http://www.w3.org/2000/svg";
 const el=(n,a,t)=>{const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);if(t!=null)e.textContent=t;return e};
 const h=(tag,cls,html)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(html!=null)e.innerHTML=html;return e};
 let D, uid=0, goStage=null;
-const DESC={main_bearing:"Two large bearings that carry the rotor shaft.",gearbox:"Three gear stages raise the shaft speed about 119 times.",generator:"Turns the spinning shaft into electricity.",tower_cable:"Carries the power down the tower at low voltage.",converter:"Power electronics that match the output to the grid's 50 Hz.",wt_transformer:"Steps the voltage up to 33 kV for the sea cables.",
+const DESC={main_bearing:"Two large bearings that carry the rotor shaft.",gearbox:"Three gear stages raise the shaft speed about 119 times.",generator:"Turns the spinning shaft into electricity.",tower_cable:"Carries the power down the tower at low voltage.",pitch_yaw:"Motors that turn the blades and the nacelle to face the wind.",converter:"Power electronics that match the output to the grid's 50 Hz.",wt_transformer:"Steps the voltage up to 33 kV for the sea cables.",
 array_cable:"Seabed cables that link 175 turbines to two offshore substations.",offshore_substation:"Raises the voltage to 150 kV for the trip to shore.",export_cable:"Four cables, each 54 km long, under the sea to Kent.",onshore_substation:"Raises the voltage to 400 kV for the national grid.",
 ohl_400kV:"The national high-voltage network of pylons and substations.",tx_275_33:"Regional lines and transformers that step down from the grid.",cable_33kV:"Cables between regional and local substations.",tx_33_11:"The local substation, stepping down to 11 kV.",cable_11kV:"Cables that feed each neighbourhood.",tx_11_0415:"The street transformer that supplies homes.",cable_415V:"Street cables that run past each house.",service_cable:"The cable from the street into the house.",in_home_cable:"Wiring from the meter to the charger.",
 charging:"The charger and the car's electronics turn mains AC into stored energy.",
@@ -262,7 +262,7 @@ const PART={
  vehicle:["Part five","In the car","The battery, inverter, motor and reduction gear turn stored energy into motion. Friction in the driveline is the largest loss here, and also the least certain number on this page."]};
 const NAVID={turbine:"turbine","wind-farm":"wind-farm",grid:"grid",charging:"charging",vehicle:"vehicle"};
 
-fetch("data.json?v=121b7216").then(r=>r.json()).then(d=>{D=d;init()}).catch(()=>{$("#fig-full").textContent="The data did not load. Reload the page."});
+fetch("data.json?v=61d1c973").then(r=>r.json()).then(d=>{D=d;init()}).catch(()=>{$("#fig-full").textContent="The data did not load. Reload the page."});
 
 const f1=v=>v.toFixed(1), fl=v=>v>=1?v.toFixed(1):v>=0.1?v.toFixed(2):v.toFixed(2);
 const eff=x=>(x*100).toFixed(x>0.995?2:1)+"%";
@@ -283,7 +283,7 @@ function init(){
   const top=D.stages.slice().sort((a,b)=>b.loss-a.loss)[0], H=D.head;
   $("#three").innerHTML=[
    [f1(D.wheels),"units reach the wheels","Of every 100 units of energy the rotor captures, about "+Math.round(D.wheels)+" arrive at the road. The likely range is "+f1(H.rotor_captured_to_wheels.p05*100)+" to "+f1(H.rotor_captured_to_wheels.p95*100)+"."],
-   [f1(D.totE)+" : "+f1(D.totM),"electrical heat against friction","Most of the loss is electrical: heat in cables, transformers and power electronics. Friction in bearings and gears takes about a fifth of what is lost."],
+   [f1(D.totE)+" : "+f1(D.totM),"electrical heat against friction","Most of the loss is electrical: heat in cables, transformers and power electronics. Friction in bearings and gears takes about "+(D.totM/(D.totE+D.totM)>0.225?"a quarter":"a fifth")+" of what is lost."],
    [f1(top.loss),"units lost in charging","The largest single step is not in the turbine or the grid. It is the last one before the battery: charging the car at home."]
   ].map(x=>`<div><b>${x[0]}</b><h3>${x[1]}</h3><p>${x[2]}</p></div>`).join("");
   const Y=D.scale, N=v=>Math.round(v).toLocaleString("en-GB"), I=Y.inputs;
@@ -395,14 +395,15 @@ function focus(svg,list,key){
 }
 
 /* ---------- further details ---------- */
-const DIST="A share of Britain's reported distribution losses. The total is divided between voltage levels using a published breakdown of British networks. It is an average, not a model of one street.";
+const DIST="A share of Britain's distribution losses. A published study of British networks puts the total at 5.8 to 6.6% and gives the split between voltage levels. This page uses the middle of that range. It is an average, not a model of one street.";
 const VEH="A share of one published measurement: a Tesla Model 3 delivers 84% of its battery energy to the road on the WLTC test cycle. The split between components comes from a drive-cycle model and is indicative.";
 const MODEL={
  main_bearing:"A bearing friction model with rolling, sliding, seal and drag terms, for two spherical roller bearings. Loads come from the rotor's thrust and weight at each wind speed. The bearing size is assumed.",
- gearbox:"Each of the three gear stages is modelled: friction where the teeth mesh, bearing friction, oil churning and seals. The gear geometry is scaled from a published 2.5 MW gearbox, because the real one is not published.",
+ gearbox:"Each of the three gear stages is modelled with standard published formulas: friction where the teeth mesh, bearing friction, oil churning and seals. The gear and bearing data come from a published 2.5 MW gearbox, scaled up to this turbine. A simpler published model that treats the gearbox as one unit gives a similar total, about 3.6 units.",
  generator:"A fixed loss in the iron core plus a copper loss that rises with the square of power, sized from published data for induction generators. Bearing friction and windage are estimated separately.",
  tower_cable:"The AC resistance of the low-voltage cables that run down the tower, at operating temperature. Loss rises with the square of the current.",
  converter:"A published loss curve for a full-scale converter: a small fixed loss plus a loss in proportion to power.",
+ pitch_yaw:"A constant average drive power of 0.25% of rated power (0.2 to 0.3%), a published figure for the pitch and yaw systems. We count it as friction; that attribution is our choice.",
  wt_transformer:"A fixed core loss plus a winding loss that rises with the square of power, from the specification of a comparable turbine transformer.",
  array_cable:"An AC cable model for strings of turbines. The current adds up along each string towards the substation. The cable sizes are assumed, because they are not published.",
  offshore_substation:"A transformer model: a fixed core loss plus a winding loss that rises with the square of power, set to meet the efficiency standard for its year.",
@@ -420,6 +421,7 @@ const TAKE={
  generator:"Best at part load. Towards full power the copper loss grows faster than the output.",
  tower_cable:"Least efficient at full power, when the current is highest.",
  converter:"Almost flat across the working range.",
+ pitch_yaw:"A small, steady draw. The energy ends up as heat in the pitch and yaw bearings, gears and brakes.",
  wt_transformer:"The fixed core loss matters most in light wind, when little power passes through.",
  array_cable:"Small, but it depends on cable sizes that are not public.",
  offshore_substation:"Most efficient at about a third of full load.",
