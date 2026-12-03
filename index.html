@@ -124,8 +124,8 @@ svg text.left{fill:#fff;opacity:.92}
 .more{margin-top:.7rem;font:inherit;font-size:.84rem;font-weight:500;color:var(--ink);background:none;border:1px solid var(--rule);border-radius:999px;padding:6px 14px;cursor:pointer;transition:border-color .2s,background .2s}
 .more:hover{border-color:var(--ink2);background:var(--band)}
 .more::after{content:" \2192"}
-.drawer{position:fixed;top:0;right:0;bottom:0;width:min(480px,100%);z-index:20;background:var(--surface);border-left:1px solid var(--rule);box-shadow:-18px 0 40px rgba(10,30,40,.12);transform:translateX(104%);transition:transform .38s cubic-bezier(.2,.7,.2,1);overflow-y:auto;padding:calc(env(safe-area-inset-top,0px) + 22px) 26px calc(env(safe-area-inset-bottom,0px) + 28px);display:flex;flex-direction:column;gap:1.1rem;box-sizing:border-box}
-.drawer.open{transform:none}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(480px,100%);z-index:20;background:var(--surface);border-left:1px solid var(--rule);transform:translateX(104%);visibility:hidden;transition:transform .38s cubic-bezier(.2,.7,.2,1),visibility 0s .38s;overflow-y:auto;padding:calc(env(safe-area-inset-top,0px) + 22px) 26px calc(env(safe-area-inset-bottom,0px) + 28px);display:flex;flex-direction:column;gap:1.1rem;box-sizing:border-box}
+.drawer.open{transform:none;visibility:visible;box-shadow:-18px 0 40px rgba(10,30,40,.12);transition:transform .38s cubic-bezier(.2,.7,.2,1),visibility 0s}
 @media (prefers-reduced-motion:reduce){.drawer{transition:none}}
 .drawer .x{align-self:flex-end;font:inherit;font-size:.82rem;color:var(--ink2);background:none;border:1px solid var(--rule);border-radius:999px;padding:5px 12px;cursor:pointer}
 .drawer .k{font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;color:var(--ink2);font-weight:500}
