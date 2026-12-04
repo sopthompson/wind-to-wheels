@@ -163,6 +163,38 @@ svg text.left{fill:#fff;opacity:.92}
 .phonefig a.full{display:inline-block;margin-top:.8rem;font-size:.9rem;color:var(--ink);text-underline-offset:3px}
 @media (max-width:700px){ .phonefig{display:block} #fig-full{display:none} }
 
+/* yearly average / chosen conditions */
+[hidden]{display:none!important}
+.modebar{display:flex;flex-direction:column;gap:.75rem;min-width:0}
+.seg{display:inline-flex;align-self:flex-start;padding:3px;border-radius:999px;background:var(--band);border:1px solid var(--rule)}
+.seg button{font:inherit;font-size:.84rem;font-weight:500;color:var(--ink2);background:none;border:0;border-radius:999px;padding:6px 14px;min-height:36px;cursor:pointer;white-space:nowrap;transition:color .2s,background .2s}
+.seg button:hover{color:var(--ink)}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+.conds{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 28px;width:100%;max-width:640px}
+.sl{display:flex;flex-direction:column;min-width:0}
+.sl label{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:.8rem;color:var(--ink2);white-space:nowrap}
+.sl output{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
+.sl .fact{font-size:.76rem;color:var(--ink2);font-variant-numeric:tabular-nums;min-height:1.4em}
+.sl input{-webkit-appearance:none;appearance:none;width:100%;height:32px;margin:0;background:transparent;cursor:pointer;touch-action:pan-y}
+.sl input::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:linear-gradient(90deg,var(--flow) var(--f,50%),var(--rule) var(--f,50%))}
+.sl input::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;margin-top:-9px;border-radius:50%;background:var(--surface);border:2px solid var(--flow);box-shadow:0 1px 3px rgba(10,30,40,.18)}
+.sl input::-moz-range-track{height:4px;border-radius:2px;background:var(--rule)}
+.sl input::-moz-range-progress{height:4px;border-radius:2px;background:var(--flow)}
+.sl input::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:var(--surface);border:2px solid var(--flow)}
+.sl input:focus-visible{outline:none}
+.sl input:focus-visible::-webkit-slider-thumb{outline:2px solid var(--elec);outline-offset:2px}
+.sl input:focus-visible::-moz-range-thumb{outline:2px solid var(--elec);outline-offset:2px}
+.modebar.compact{flex-direction:row;flex-wrap:wrap;align-items:center;gap:6px 28px;padding-top:10px}
+.modebar.compact .seg button{font-size:.76rem;padding:3px 11px;min-height:30px}
+.modebar.compact .conds{flex:1 1 280px;max-width:440px}
+.modebar.compact .sl input{height:26px}
+@media (max-width:700px){.conds{gap:4px 18px}.seg button{padding-inline:12px}.modebar:not(.compact) .conds{grid-template-columns:1fr;gap:10px}}
+#fig-cond{display:none}
+#fig-cond svg{min-width:720px}
+#fig-cond .part{cursor:pointer}
+:root.cond #fig-full{display:none}
+@media (min-width:701px){:root.cond #fig-cond{display:block}}
+
 /* component list */
 .list{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:0 2.4rem}
 .item{display:grid;grid-template-columns:10px minmax(0,1fr) auto;gap:2px 12px;align-items:baseline;padding:11px 0;border-bottom:1px solid var(--rule);transition:opacity .3s}
@@ -207,8 +239,10 @@ footer p{max-width:84ch}
   </header>
 
   <section id="overview" style="padding-top:1.4rem">
+    <div class="modebar" id="mode-top"></div>
     <div class="phonefig" id="fig-phone"></div>
     <div class="fig full" id="fig-full"></div>
+    <div class="fig" id="fig-cond"></div>
     <div class="key">
       <span><i style="background:var(--flow)"></i>Energy still on its way</span>
       <span><i style="background:var(--elec)"></i>Lost as electrical heat</span>
@@ -226,7 +260,7 @@ footer p{max-width:84ch}
 
 <section class="journey" id="journey" aria-label="The journey, component by component">
   <div class="jstick" id="jstick">
-    <div class="in"><div class="jbar" id="jbar"></div></div>
+    <div class="in"><div class="modebar compact" id="mode-j"></div><div class="jbar" id="jbar"></div></div>
     <div class="jtrack" id="jtrack"></div>
     <div class="jcap"><div class="in" id="jcap"></div></div>
   </div>
@@ -246,7 +280,7 @@ footer p{max-width:84ch}
   </section>
 
   <section id="notice">
-    <p class="kicker">In short</p>
+    <p class="kicker" id="notice-k">In short</p>
     <h2>Three things to notice</h2>
     <div class="three" id="three"></div>
   </section>
@@ -277,7 +311,8 @@ const DESC={main_bearing:"Two large bearings that carry the rotor shaft.",gearbo
 array_cable:"Seabed cables that link 175 turbines to two offshore substations.",offshore_substation:"Raises the voltage to 150 kV for the trip to shore.",export_cable:"Four cables, each 54 km long, under the sea to Kent.",onshore_substation:"Raises the voltage to 400 kV for the national grid.",
 ohl_400kV:"The national high-voltage network of pylons and substations.",tx_275_33:"Regional lines and transformers that step down from the grid.",cable_33kV:"Cables between regional and local substations.",tx_33_11:"The local substation, stepping down to 11 kV.",cable_11kV:"Cables that feed each neighbourhood.",tx_11_0415:"The street transformer that supplies homes.",cable_415V:"Street cables that run past each house.",service_cable:"The cable from the street into the house.",in_home_cable:"Wiring from the meter to the charger.",
 charging:"The charger and the car's electronics turn mains AC into stored energy.",
-battery_discharge:"Heat from the battery's internal resistance.",auxiliaries:"Computers, pumps and lights that run while driving.",power_unit:"The inverter and motor turn stored energy into torque.",ev_transmission:"Reduction gear, differential and drive shafts.",friction_brakes:"Braking energy that regeneration cannot recover."};
+battery_discharge:"Heat from the battery's internal resistance.",auxiliaries:"Computers, pumps and lights that run while driving.",power_unit:"The inverter and motor turn stored energy into torque.",ev_transmission:"Reduction gear, differential and drive shafts.",friction_brakes:"Braking energy that regeneration cannot recover.",
+climate:"Cabin heating or cooling, and the other extra losses of a hot or cold car. From tests of whole cars."};
 const PART={
  turbine:["Part one","Inside the turbine","The rotor shaft turns slowly, so a gearbox speeds it up to drive a generator. A converter and a transformer then prepare the power for the cables. The gearbox, the generator and the converter take most of the loss."],
  "wind-farm":["Part two","Under the sea","Cables collect the power from 175 turbines and carry it 54 km to shore. Long undersea cables lose a little power whenever they are live, even in light wind."],
@@ -286,7 +321,98 @@ const PART={
  vehicle:["Part five","In the car","The battery, inverter, motor and reduction gear turn stored energy into motion. Friction in the driveline is the largest loss here, and also the least certain number on this page."]};
 const NAVID={turbine:"turbine","wind-farm":"wind-farm",grid:"grid",charging:"charging",vehicle:"vehicle"};
 
-fetch("data.json?v=4f67442e").then(r=>r.json()).then(d=>{D=d;init()}).catch(()=>{$("#fig-full").textContent="The data did not load. Reload the page."});
+/* ---------- yearly average or chosen conditions ---------- */
+const MODE={cond:false,wind:9,temp:22};
+let YV=null, V=null, CCH=null, CTRL=[], J=null, cur=null, tgt=null, raf=0, urlTimer=null, dOpen=null, curveMark=null;
+const CLIMATE={key:"climate",id:"climate",climate:true,name:"Heating, cooling and cold-weather losses",short:"Heating, cooling and cold-weather losses",seg:"vehicle",cls:"electrical",eta:1,loss:0,e:0,m:0,subs:[]};
+const wS=w=>w.toFixed(1)+" m/s", tC=t=>(t<0?"−":"")+Math.abs(t)+" °C";
+// straight-line reading of a model curve exported on D.cond.v; constant above rated wind speed
+function interp(a,w){const v=D.cond.v,x=Math.min(Math.max(w,v[0]),v[v.length-1]);let i=0;while(i<v.length-2&&v[i+1]<x)i++;return a[i]+(a[i+1]-a[i])*(x-v[i])/(v[i+1]-v[i])}
+// change in driving range against the reference temperature, between the published test points
+function rangeChange(t){const P=D.cond.temp.points,x=Math.min(Math.max(t,P[0][0]),P[P.length-1][0]);let i=0;while(i<P.length-2&&P[i+1][0]<x)i++;return P[i][1]+(P[i+1][1]-P[i][1])*(x-P[i][0])/(P[i+1][0]-P[i][0])}
+// electrical and frictional loss of every stage, rotor power at this wind speed = 100
+function condVec(w,t){
+  let left=100;const E=[],M=[];
+  CCH.forEach(s=>{const c=D.cond.eta[s.key];let eta=s.climate?1+rangeChange(t):c?interp(c,w):s.eta;eta=Math.min(1,Math.max(0,eta));
+    const loss=left*(1-eta), m=s.climate?0:s.key==="generator"?Math.min(loss,interp(D.cond.gen_mech,w)*100):s.cls==="mechanical"?loss:s.loss>0?loss*s.m/s.loss:0;
+    E.push(loss-m);M.push(m);left-=loss});
+  return{E,M};
+}
+function viewOf(vec){
+  let left=100;
+  const items=CCH.map((s,i)=>{const e=vec.E[i],m=vec.M[i],loss=e+m,arr=left;left-=loss;
+    return{s,e,m,loss,left,eta:arr>0?1-loss/arr:1,subs:s.subs.map(x=>Object.assign({},x,{loss:s.loss>0?x.loss*loss/s.loss:0}))}});
+  let cum=100,totE=0,totM=0;
+  const segs=D.segs.map(g=>{let elec=0,mech=0;items.forEach(it=>{if(it.s.seg===g.key){elec+=it.e;mech+=it.m}});cum-=elec+mech;totE+=elec;totM+=mech;return{g,elec,mech,out:cum}});
+  return{cond:true,items,segs,wheels:cum,totE,totM};
+}
+function readURL(){
+  const q=new URLSearchParams(location.search),C=D.cond,T=C.temp,w=parseFloat(q.get("wind")),t=parseFloat(q.get("temp"));
+  if(!q.has("wind")&&!q.has("temp")&&q.get("mode")!=="conditions")return;
+  MODE.cond=true;
+  if(isFinite(w))MODE.wind=Math.min(C.cut_out,Math.max(windMin(),Math.round(w*2)/2));
+  if(isFinite(t))MODE.temp=Math.min(T.max_C,Math.max(T.min_C,Math.round(t)));
+}
+function writeURL(now){
+  clearTimeout(urlTimer);
+  const go=()=>{const q=new URLSearchParams(location.search);q.delete("mode");if(MODE.cond){q.set("wind",MODE.wind);q.set("temp",MODE.temp)}else{q.delete("wind");q.delete("temp")}
+    const s=q.toString();try{history.replaceState(null,"",location.pathname+(s?"?"+s:"")+location.hash)}catch(e){}};
+  now?go():urlTimer=setTimeout(go,250);
+}
+// the lowest wind speed at which every stage still passes power
+function windMin(){const C=D.cond,i=C.v.findIndex((v,j)=>C.out_kW[j]>0&&Object.keys(C.eta).every(k=>C.eta[k][j]>0));return Math.ceil(C.v[Math.max(i,0)]*2)/2}
+function controls(host,compact){
+  const C=D.cond,T=C.temp,id="m"+(++uid);
+  host.innerHTML=`<div class="seg" role="group" aria-label="Figures shown"><button type="button">Yearly average</button><button type="button">Choose conditions</button></div>
+   <div class="conds" hidden>
+    <div class="sl"><label for="${id}w">Wind speed <output for="${id}w"></output></label><input type="range" id="${id}w" min="${windMin()}" max="${C.cut_out}" step="0.5">${compact?"":'<span class="fact"></span>'}</div>
+    <div class="sl"><label for="${id}t">Air temperature <output for="${id}t"></output></label><input type="range" id="${id}t" min="${T.min_C}" max="${T.max_C}" step="1"></div>
+   </div>${compact?"":'<p class="small" hidden></p>'}`;
+  const btn=host.querySelectorAll(".seg button"), box=host.querySelector(".conds"), w=host.querySelector("#"+id+"w"), t=host.querySelector("#"+id+"t"), out=host.querySelectorAll("output"), fact=host.querySelector(".fact"), line=host.querySelector("p");
+  btn.forEach((b,i)=>b.addEventListener("click",()=>setMode(i===1)));
+  w.addEventListener("input",()=>{MODE.wind=+w.value;changed()});t.addEventListener("input",()=>{MODE.temp=+t.value;changed()});
+  const fill=r=>r.style.setProperty("--f",((r.value-r.min)/(r.max-r.min)*100).toFixed(1)+"%");
+  return function sync(){
+    btn.forEach((b,i)=>b.setAttribute("aria-pressed",String(MODE.cond===(i===1))));box.hidden=!MODE.cond;if(line)line.hidden=!MODE.cond;
+    w.value=MODE.wind;t.value=MODE.temp;fill(w);fill(t);out[0].textContent=wS(MODE.wind);out[1].textContent=tC(MODE.temp);
+    w.setAttribute("aria-valuetext",MODE.wind+" metres per second");t.setAttribute("aria-valuetext",MODE.temp+" degrees Celsius");
+    if(fact){const F=x=>Math.exp(-Math.pow(Math.max(x,0)/C.weibull_c,C.weibull_k)),hrs=8760*(F(MODE.wind-0.5)-F(MODE.wind+0.5));
+      fact.textContent="Turbine output "+(interp(C.out_kW,MODE.wind)/1000).toFixed(2)+" MW of "+C.rated_kW/1000+" · about "+(hrs>=100?Math.round(hrs/10)*10:Math.round(hrs))+" hours a year within 0.5 m/s of this";
+      line.textContent="At this wind speed the rotor captures "+(interp(C.rotor_kW,MODE.wind)/1000).toFixed(2)+" MW. Rotor = 100.";}
+  };
+}
+function apply(){
+  document.documentElement.classList.toggle("cond",MODE.cond);
+  CTRL.forEach(f=>f());
+  $("#notice-k").textContent=MODE.cond?"In short · yearly average":"In short";
+}
+function paint(){
+  V=MODE.cond?viewOf(cur):YV;
+  phoneTop($("#fig-phone"),V);
+  if(MODE.cond)wideTop($("#fig-cond"),V);
+  if(J)J.draw(V,true);
+  if(dOpen&&$("#drawer").classList.contains("open")){const vi=V.items.find(x=>x.s===dOpen),f=$("#dfacts");if(vi&&f)f.innerHTML=facts(vi);if(curveMark)curveMark(MODE.cond?MODE.wind:null)}
+}
+// sliders moved: ease the drawn values towards the new ones, one redraw per frame
+function changed(){
+  writeURL();CTRL.forEach(f=>f());tgt=condVec(MODE.wind,MODE.temp);
+  if(!cur||matchMedia("(prefers-reduced-motion: reduce)").matches){cur=tgt;paint();return}
+  if(!raf)raf=requestAnimationFrame(step);
+}
+function step(){
+  raf=0;let d=0;const mix=(a,b)=>a.map((x,i)=>{const y=x+(b[i]-x)*0.28;d=Math.max(d,Math.abs(b[i]-y));return y});
+  const nx={E:mix(cur.E,tgt.E),M:mix(cur.M,tgt.M)};cur=d<0.004?tgt:nx;paint();
+  if(cur!==tgt)raf=requestAnimationFrame(step);
+}
+function setMode(c){
+  if(MODE.cond===c)return;
+  const keep=J.where();MODE.cond=c;cancelAnimationFrame(raf);raf=0;
+  if(c)cur=tgt=condVec(MODE.wind,MODE.temp);
+  V=c?viewOf(cur):YV;writeURL(true);J.destroy();apply();
+  J=journey(c?CCH:D.stages);paint();J.restore(keep);
+}
+
+fetch("data.json?v=6cbbb42a").then(r=>r.json()).then(d=>{D=d;init()}).catch(()=>{$("#fig-full").textContent="The data did not load. Reload the page."});
 
 const f1=v=>v.toFixed(1), fl=v=>v>=1?v.toFixed(1):v>=0.1?v.toFixed(2):v.toFixed(2);
 const eff=x=>(x*100).toFixed(x>0.995?2:1)+"%";
@@ -299,15 +425,31 @@ function init(){
   let cum=100; D.segs.forEach(g=>{g.inflow=cum;cum-=g.elec+g.mech;g.out=cum;g.stages=D.stages.filter(s=>s.seg===g.key)});
   D.wheels=cum; D.totE=D.segs.reduce((a,g)=>a+g.elec,0); D.totM=D.segs.reduce((a,g)=>a+g.mech,0);
 
+  // yearly view: the published yearly averages, untouched
+  let left=100;
+  YV={cond:false,items:D.stages.map(s=>{left-=s.loss;return{s,e:s.e,m:s.m,loss:s.loss,left,eta:s.eta,subs:s.subs}}),
+      segs:D.segs.map(g=>({g,elec:g.elec,mech:g.mech,out:g.out})),wheels:D.wheels,totE:D.totE,totM:D.totM};
+  // chain for chosen conditions: the same stages plus one whole-car temperature item
+  const ai=D.stages.findIndex(s=>s.key===D.cond.temp.after);
+  CCH=D.stages.slice(0,ai+1).concat([CLIMATE],D.stages.slice(ai+1));
+  readURL();
+  if(MODE.cond)cur=tgt=condVec(MODE.wind,MODE.temp);
+  V=MODE.cond?viewOf(cur):YV;
+
   // opening diagram
-  phoneTop($("#fig-phone"));
   if(TOP_STYLE==="poster"){posterTop($("#fig-full"));}else{
   const full=diagram($("#fig-full"),{inflow:100,out:D.wheels,inBig:"100",inSmall:["units captured","by the rotor"],outBig:f1(D.wheels),outSmall:["reach the","wheels"],magnify:false,link:true,
     groups:D.segs.map(g=>({id:g.id,name:g.name,items:g.stages.map(s=>({key:s.key,label:s.short,e:s.e,m:s.m,desc:DESC[s.key],eta:s.eta}))}))});
   play(full,true);
   }
 
-  journey();
+  CTRL=[controls($("#mode-top"),false),controls($("#mode-j"),true)];
+  J=journey(MODE.cond?CCH:D.stages);
+  apply();paint();
+  window.addEventListener("scroll",()=>J.update(),{passive:true});window.addEventListener("resize",()=>J.layout());
+  $("#jcap").addEventListener("click",e=>{if(e.target.closest(".more"))J.more()});
+  // read-only access to the numbers behind the page
+  window.windToWheels={at:(w,t)=>{const v=viewOf(condVec(+w,t==null?D.cond.temp.ref_C:+t));return{wheels:v.wheels,frictional:v.totM,electrical:v.totE,rotor_kW:interp(D.cond.rotor_kW,+w)}},yearly:()=>({wheels:YV.wheels,frictional:YV.totM,electrical:YV.totE}),shown:()=>({mode:MODE.cond?"conditions":"yearly",wind:MODE.wind,temp:MODE.temp,wheels:V.wheels,frictional:V.totM,electrical:V.totE,settled:!raf})};
 
   const top=D.stages.slice().sort((a,b)=>b.loss-a.loss)[0], H=D.head;
   $("#three").innerHTML=[
@@ -424,28 +566,29 @@ function focus(svg,list,key){
 }
 
 /* ---------- simplified opening diagram for phones: trunk runs down, one loss per part to each side ---------- */
-function phoneTop(host){
-  const W=400, s=1.5, yTop=92, band=86, n=D.segs.length, H=yTop+n*band+92, cx=200;
-  const svg=el("svg",{viewBox:`0 0 ${W} ${H}`,role:"img","aria-label":"Of 100 units of energy captured by the rotor, "+f1(D.wheels)+" reach the wheels, "+f1(D.totE)+" are electrical loss and "+f1(D.totM)+" are frictional loss."});
+function phoneTop(host,V){
+  const W=400, s=1.5, yTop=92, band=86, n=V.segs.length, H=yTop+n*band+92, cx=200;
+  const svg=el("svg",{viewBox:`0 0 ${W} ${H}`,role:"img","aria-label":"Of 100 units of energy captured by the rotor, "+f1(V.wheels)+" reach the wheels, "+f1(V.totE)+" are electrical loss and "+f1(V.totM)+" are frictional loss."});
   let xl=cx-50*s, xr=cx+50*s; const L=[[xl,yTop]], R=[[xr,yTop]]; const rib=el("g",{}), lab=el("g",{});
   const T=(x,y,t,a)=>{const e=el("text",Object.assign({x,y},a),t);lab.appendChild(e);return e};
   T(cx,34,"100",{"text-anchor":"middle","font-size":30,class:"num"}); T(cx,54,"units of energy captured by the rotor",{"text-anchor":"middle","font-size":12,class:"dimtxt"});
-  T(W-8,yTop-22,"Electrical loss",{"text-anchor":"end","font-size":12,"font-weight":600}); T(W-8,yTop-6,f1(D.totE),{"text-anchor":"end","font-size":15,"font-weight":600});
-  T(8,yTop-22,"Frictional loss",{"text-anchor":"start","font-size":12,"font-weight":600}); T(8,yTop-6,f1(D.totM),{"text-anchor":"start","font-size":15,"font-weight":600});
+  T(W-8,yTop-22,"Electrical loss",{"text-anchor":"end","font-size":12,"font-weight":600}); T(W-8,yTop-6,f1(V.totE),{"text-anchor":"end","font-size":15,"font-weight":600});
+  T(8,yTop-22,"Frictional loss",{"text-anchor":"start","font-size":12,"font-weight":600}); T(8,yTop-6,f1(V.totM),{"text-anchor":"start","font-size":15,"font-weight":600});
   const parts=el("g",{});
-  D.segs.forEach((g,i)=>{
-    const y0=yTop+i*band, yp=y0+12;
-    if(g.elec>0){const t=g.elec*s, ye=yp+20+t/2, xe=W-64; R.push([xr,yp],[xr-t,yp]);
+  V.segs.forEach((q,i)=>{
+    const g=q.g, y0=yTop+i*band, yp=y0+12;
+    if(q.elec>0){const t=q.elec*s, ye=yp+20+t/2, xe=W-64; R.push([xr,yp],[xr-t,yp]);
       rib.appendChild(el("path",{d:`M${xr-t},${yp}Q${xr-t},${ye+t/2} ${xr+8},${ye+t/2}L${xe},${ye+t/2}L${xe},${ye-t/2}L${xr+8},${ye-t/2}Q${xr},${ye-t/2} ${xr},${yp}Z`,fill:"var(--sk-elec)"}));
-      T(xe+8,ye+5,fl(g.elec),{"text-anchor":"start","font-size":14,"font-weight":600}); xr-=t}
-    if(g.mech>0){const t=g.mech*s, ye=yp+20+t/2, xe=64; L.push([xl,yp],[xl+t,yp]);
+      T(xe+8,ye+5,fl(q.elec),{"text-anchor":"start","font-size":14,"font-weight":600}); xr-=t}
+    if(q.mech>0){const t=q.mech*s, ye=yp+20+t/2, xe=64; L.push([xl,yp],[xl+t,yp]);
       rib.appendChild(el("path",{d:`M${xl+t},${yp}Q${xl+t},${ye+t/2} ${xl-8},${ye+t/2}L${xe},${ye+t/2}L${xe},${ye-t/2}L${xl-8},${ye-t/2}Q${xl},${ye-t/2} ${xl},${yp}Z`,fill:"var(--sk-mech)"}));
-      T(xe-8,ye+5,fl(g.mech),{"text-anchor":"end","font-size":14,"font-weight":600}); xl+=t}
+      T(xe-8,ye+5,fl(q.mech),{"text-anchor":"end","font-size":14,"font-weight":600}); xl+=t}
     // part name and what is left, inside the band; the whole band is a link to that part of the journey
     const P=el("g",{class:"part",tabindex:0,role:"link","aria-label":"Go to "+g.name});
     P.appendChild(el("rect",{x:0,y:y0,width:W,height:band,fill:"transparent"}));
-    P.appendChild(el("text",{x:cx,y:y0+band/2+6,"text-anchor":"middle","font-size":11.5,"font-weight":600,"letter-spacing":".1em",fill:"var(--sk-intext)"},(g.id==="wind-farm"?"Wind farm":g.name).toUpperCase()));
-    P.appendChild(el("text",{x:cx,y:y0+band-8,"text-anchor":"middle","font-size":12.5,fill:"var(--sk-intext)",opacity:.8},f1(g.out)));
+    const xm=V.cond?Math.round((xl+xr)/2):cx;   // chosen conditions: the name follows the band, which can be narrow and off-centre
+    P.appendChild(el("text",{x:xm,y:y0+band/2+6,"text-anchor":"middle","font-size":11.5,"font-weight":600,"letter-spacing":".1em",fill:"var(--sk-intext)"},(g.id==="wind-farm"?"Wind farm":g.name).toUpperCase()));
+    P.appendChild(el("text",{x:xm,y:y0+band-8,"text-anchor":"middle","font-size":12.5,fill:"var(--sk-intext)",opacity:.8},f1(q.out)));
     const goto=()=>{const a=document.getElementById(g.id);if(a)a.scrollIntoView()};
     P.addEventListener("click",goto);P.addEventListener("keydown",e=>{if(e.key==="Enter")goto()});parts.appendChild(P);
     if(i<n-1)parts.appendChild(el("line",{x1:cx-60,x2:cx+60,y1:y0+band,y2:y0+band,stroke:"var(--bg)","stroke-width":2,"stroke-dasharray":"1 6","stroke-linecap":"round"}));
@@ -456,21 +599,59 @@ function phoneTop(host){
   svg.appendChild(el("rect",{x:cx-50*s,y:yTop-6,width:100*s,height:6,fill:"var(--sk-bar)",rx:2}));
   svg.appendChild(el("rect",{x:xl,y:yB,width:xr-xl,height:6,fill:"var(--sk-bar)",rx:2}));
   svg.appendChild(rib);svg.appendChild(parts);svg.appendChild(lab);
-  T(cx,yB+40,f1(D.wheels),{"text-anchor":"middle","font-size":30,class:"num"}); T(cx,yB+60,"units reach the wheels",{"text-anchor":"middle","font-size":12,class:"dimtxt"});
-  host.appendChild(svg);
-  const a=document.createElement("a");a.className="full";a.target="_blank";a.rel="noopener";a.textContent="See every component in one diagram";
-  const dark=()=>{const t=document.documentElement.getAttribute("data-theme");return t?t==="dark":matchMedia("(prefers-color-scheme: dark)").matches};
-  a.href="sankey_light.svg?v=4f67442e";a.addEventListener("click",()=>{a.href=dark()?"sankey_dark.svg?v=4f67442e":"sankey_light.svg?v=4f67442e"});
-  host.appendChild(a);
+  T(cx,yB+40,f1(V.wheels),{"text-anchor":"middle","font-size":30,class:"num"}); T(cx,yB+60,"units reach the wheels",{"text-anchor":"middle","font-size":12,class:"dimtxt"});
+  const old=host.querySelector("svg"); old?host.replaceChild(svg,old):host.appendChild(svg);
+  let a=host.querySelector("a.full");
+  if(!a){a=document.createElement("a");a.className="full";a.target="_blank";a.rel="noopener";a.textContent="See every component in one diagram";
+    const dark=()=>{const t=document.documentElement.getAttribute("data-theme");return t?t==="dark":matchMedia("(prefers-color-scheme: dark)").matches};
+    a.href="sankey_light.svg?v=6cbbb42a";a.addEventListener("click",()=>{a.href=dark()?"sankey_dark.svg?v=6cbbb42a":"sankey_light.svg?v=6cbbb42a"});
+    host.appendChild(a)}
+  a.hidden=V.cond;   // the full diagram is an image of the yearly averages
+}
+
+/* ---------- the same diagram for wide screens, chosen conditions: trunk runs left to right, electrical loss up, frictional loss down ---------- */
+function wideTop(host,V){
+  const W=1180, s=2.3, padL=176, padR=176, y0=132, yE=60, yM=y0+100*s+78, H=yM+46, n=V.segs.length, pw=(W-padL-padR)/n, xe=W-padR;
+  const svg=el("svg",{viewBox:`0 0 ${W} ${H}`,role:"img","aria-label":"Of 100 units of energy captured by the rotor, "+f1(V.wheels)+" reach the wheels, "+f1(V.totE)+" are electrical loss and "+f1(V.totM)+" are frictional loss."});
+  let top=y0, bot=y0+100*s; const A=[[padL,top]], B=[[padL,bot]]; const rib=el("g",{}), lab=el("g",{}), parts=el("g",{});
+  const T=(x,y,t,a)=>{const e=el("text",Object.assign({x,y},a),t);lab.appendChild(e);return e};
+  T(padL-18,(top+bot)/2+4,"100",{"text-anchor":"end","font-size":34,class:"num"});
+  ["units of energy","captured by the rotor"].forEach((l,i)=>T(padL-18,(top+bot)/2+24+i*15,l,{"text-anchor":"end","font-size":12,class:"dimtxt"}));
+  T(4,yE-22,"Electrical loss",{"font-size":12.5,"font-weight":600}); T(4,yE-3,f1(V.totE),{"font-size":17,"font-weight":600});
+  T(4,yM+8,"Frictional loss",{"font-size":12.5,"font-weight":600}); T(4,yM+27,f1(V.totM),{"font-size":17,"font-weight":600});
+  V.segs.forEach((q,i)=>{
+    const g=q.g, x0=padL+i*pw, xp=x0+14;
+    if(q.elec>0){const t=q.elec*s, xc=xp+20+t/2; A.push([xp,top],[xp,top+t]);
+      rib.appendChild(el("path",{d:`M${xp},${top+t}Q${xc+t/2},${top+t} ${xc+t/2},${top-8}L${xc+t/2},${yE}L${xc-t/2},${yE}L${xc-t/2},${top-8}Q${xc-t/2},${top} ${xp},${top}Z`,fill:"var(--sk-elec)"}));
+      T(xc,yE-9,fl(q.elec),{"text-anchor":"middle","font-size":14,"font-weight":600}); top+=t}
+    if(q.mech>0){const t=q.mech*s, xc=xp+20+t/2; B.push([xp,bot],[xp,bot-t]);
+      rib.appendChild(el("path",{d:`M${xp},${bot-t}Q${xc+t/2},${bot-t} ${xc+t/2},${bot+8}L${xc+t/2},${yM}L${xc-t/2},${yM}L${xc-t/2},${bot+8}Q${xc-t/2},${bot} ${xp},${bot}Z`,fill:"var(--sk-mech)"}));
+      T(xc,yM+19,fl(q.mech),{"text-anchor":"middle","font-size":14,"font-weight":600}); bot-=t}
+    const P=el("g",{class:"part",tabindex:0,role:"link","aria-label":"Go to "+g.name}), xm=x0+pw/2+16, ym=(top+bot)/2;
+    P.appendChild(el("rect",{x:x0,y:y0-20,width:pw,height:100*s+40,fill:"transparent"}));
+    P.appendChild(el("text",{x:xm,y:ym-1,"text-anchor":"middle","font-size":11.5,"font-weight":600,"letter-spacing":".1em",fill:"var(--sk-intext)"},(g.id==="wind-farm"?"Wind farm":g.name).toUpperCase()));
+    P.appendChild(el("text",{x:xm,y:ym+17,"text-anchor":"middle","font-size":13,fill:"var(--sk-intext)",opacity:.8},f1(q.out)));
+    const goto=()=>{const a=document.getElementById(g.id);if(a)a.scrollIntoView()};
+    P.addEventListener("click",goto);P.addEventListener("keydown",e=>{if(e.key==="Enter")goto()});parts.appendChild(P);
+    if(i>0)parts.appendChild(el("line",{x1:x0,x2:x0,y1:y0+100*s/2-70,y2:y0+100*s/2+70,stroke:"var(--bg)","stroke-width":2,"stroke-dasharray":"1 6","stroke-linecap":"round"}));
+  });
+  A.push([xe,top]); B.push([xe,bot]);
+  svg.appendChild(el("path",{d:"M"+A.map(p=>p.join(",")).join("L")+"L"+B.slice().reverse().map(p=>p.join(",")).join("L")+"Z",fill:"var(--sk-band)"}));
+  svg.appendChild(el("rect",{x:padL-6,y:y0,width:6,height:100*s,fill:"var(--sk-bar)",rx:2}));
+  svg.appendChild(el("rect",{x:xe,y:top,width:6,height:Math.max(bot-top,0),fill:"var(--sk-bar)",rx:2}));
+  svg.appendChild(rib);svg.appendChild(parts);svg.appendChild(lab);
+  T(xe+20,(top+bot)/2+4,f1(V.wheels),{"text-anchor":"start","font-size":34,class:"num"});
+  ["units reach","the wheels"].forEach((l,i)=>T(xe+20,(top+bot)/2+24+i*15,l,{"text-anchor":"start","font-size":12,class:"dimtxt"}));
+  const old=host.querySelector("svg"); old?host.replaceChild(svg,old):host.appendChild(svg);
 }
 
 /* ---------- opening diagram as an image with hotspots ---------- */
 function posterTop(host){
   const wrap=h("div","poster"), tip=h("div","tip");
-  wrap.innerHTML='<img class="lt" src="sankey_light.svg?v=4f67442e" alt="Sankey diagram: of 100 units of energy captured by the rotor, '+f1(D.wheels)+' reach the wheels, '+f1(D.totE)+' are lost as electrical heat and '+f1(D.totM)+' as frictional loss."><img class="dk" src="sankey_dark.svg?v=4f67442e" alt="">';
+  wrap.innerHTML='<img class="lt" src="sankey_light.svg?v=6cbbb42a" alt="Sankey diagram: of 100 units of energy captured by the rotor, '+f1(D.wheels)+' reach the wheels, '+f1(D.totE)+' are lost as electrical heat and '+f1(D.totM)+' as frictional loss."><img class="dk" src="sankey_dark.svg?v=6cbbb42a" alt="">';
   host.appendChild(wrap);host.appendChild(tip);
   const key=document.querySelector("#overview .key"); if(key)key.hidden=true;
-  fetch("sankey_nodes.json?v=4f67442e").then(r=>r.json()).then(j=>{
+  fetch("sankey_nodes.json?v=6cbbb42a").then(r=>r.json()).then(j=>{
     j.nodes.filter(n=>n.key).forEach(n=>{
       const st=D.stages.find(q=>q.key===n.key); if(!st)return;
       const b=document.createElement("button");b.type="button";b.setAttribute("aria-label",n.label+": see details");
@@ -527,20 +708,31 @@ const TAKE={
  auxiliaries:"A steady drain of a few hundred watts adds up over a journey.",
  power_unit:"The motor and inverter are most efficient at steady speed and less so in stop-start driving.",
  ev_transmission:"The largest frictional loss in the chain, and the least certain number on this page.",
- friction_brakes:"Regenerative braking recovers most braking energy, so little is left for the friction brakes."};
-function closeDetails(){const d=$("#drawer");d.classList.remove("open");d.setAttribute("aria-hidden","true")}
+ friction_brakes:"Regenerative braking recovers most braking energy, so little is left for the friction brakes.",
+ climate:"Zero at 22 °C. In freezing weather it can be the largest single loss in the chain."};
+function closeDetails(){const d=$("#drawer");d.classList.remove("open");d.setAttribute("aria-hidden","true");dOpen=null}
+function climateText(){
+  const T=D.cond.temp;
+  return "Not a model of a component. Tests of whole cars on a dynamometer, by Argonne National Laboratory for the US Department of Energy (2024), give the driving range against "+tC(T.ref_C)+": "+T.points.filter(q=>q[1]!==0).map(q=>Math.round(-q[1]*100)+"% lower at "+tC(q[0])).join(", ")+". This item is sized so that the energy at the wheels falls by the same share, with straight lines between the test points. It includes cabin heating and cooling. The tests are an average of three cars, not this car.";
+}
+function facts(vi){
+  const it=vi.s;
+  if(!V.cond)return `<div><b>${eff(it.eta)}</b><span>efficiency, averaged over a year</span></div><div><b>${eff(it.p05)} to ${eff(it.p95)}</b><span>likely range</span></div><div><b>${fl(it.loss)}</b><span>units lost of the original 100</span></div><div><b>${lossPct(it.eta)}</b><span>of the energy arriving</span></div><div><b>${it.conf}</b><span>confidence in this value</span></div>`;
+  return `<div><b>${eff(vi.eta)}</b><span>${it.climate?"of the energy passes at "+tC(MODE.temp):D.cond.eta[it.key]?"efficiency at "+wS(MODE.wind):"efficiency, yearly average"}</span></div><div><b>${fl(vi.loss)}</b><span>units lost of the original 100</span></div><div><b>${lossPct(vi.eta)}</b><span>of the energy arriving</span></div>${it.climate?"":`<div><b>${it.conf}</b><span>confidence in this value</span></div>`}`;
+}
 function details(it){
-  const d=$("#drawer"), g=D.segs.find(q=>q.key===it.seg);
+  const d=$("#drawer"), g=D.segs.find(q=>q.key===it.seg), vi=V.items.find(x=>x.s===it); if(!vi)return;
+  curveMark=null;
   d.innerHTML=`<button type="button" class="x">Close</button>
    <div><p class="k">${g.name}</p><h3>${it.name.replace(/ \(.*\)$/,"")}</h3></div>
-   <div class="facts"><div><b>${eff(it.eta)}</b><span>efficiency, averaged over a year</span></div><div><b>${eff(it.p05)} to ${eff(it.p95)}</b><span>likely range</span></div><div><b>${fl(it.loss)}</b><span>units lost of the original 100</span></div><div><b>${lossPct(it.eta)}</b><span>of the energy arriving</span></div><div><b>${it.conf}</b><span>confidence in this value</span></div></div>
-   <div><h4>How it is modelled</h4><p>${MODEL[it.key]||""}</p></div>
+   <div class="facts" id="dfacts">${facts(vi)}</div>
+   <div><h4>${it.climate?"Where it comes from":"How it is modelled"}</h4><p>${it.climate?climateText():MODEL[it.key]||""}</p></div>
    ${it.curve?`<div><h4>Efficiency against wind speed</h4><div class="chart" id="dchart"></div><p class="read" id="dread">Move over the curve to read values. The shaded band is the low to high case. Above 14 m/s the turbine is at full power and the value stays constant.</p></div>`:""}
    ${TAKE[it.key]?`<div><h4>Takeaway</h4><p class="take">${TAKE[it.key]}</p></div>`:""}
    <p class="foot">The full method, sources and uncertainty analysis are in the technical paper, which is in preparation.</p>`;
   d.querySelector(".x").addEventListener("click",closeDetails);
-  if(it.curve)curve($("#dchart"),$("#dread"),it);
-  d.classList.add("open");d.setAttribute("aria-hidden","false");
+  if(it.curve){curve($("#dchart"),$("#dread"),it);if(curveMark)curveMark(MODE.cond?MODE.wind:null)}
+  d.classList.add("open");d.setAttribute("aria-hidden","false");dOpen=it;
 }
 document.addEventListener("keydown",e=>{if(e.key==="Escape")closeDetails()});
 function curve(host,read,it){
@@ -561,6 +753,8 @@ function curve(host,read,it){
   svg.appendChild(el("path",{d:line(c),fill:"none",stroke:col,"stroke-width":2,"stroke-linejoin":"round","clip-path":"url(#dclip)"}));
   const cross=el("line",{y1:m.t,y2:H-m.b,stroke:"var(--ink2)","stroke-width":1,visibility:"hidden"}), dot=el("circle",{r:4,fill:col,stroke:"var(--surface)","stroke-width":2,visibility:"hidden"});
   svg.appendChild(cross);svg.appendChild(dot);
+  const mark=el("line",{y1:m.t,y2:H-m.b,stroke:"var(--ink)","stroke-width":1.5,"stroke-dasharray":"2 4",visibility:"hidden"});svg.appendChild(mark);
+  curveMark=w=>{if(w==null){mark.setAttribute("visibility","hidden");return}const x=X(Math.min(xmax,Math.max(xmin,w)));mark.setAttribute("x1",x);mark.setAttribute("x2",x);mark.setAttribute("visibility","visible")};
   const hit=el("rect",{x:m.l,y:m.t,width:W-m.l-m.r,height:H-m.t-m.b,fill:"transparent"});svg.appendChild(hit);
   const near=(a,x)=>a.reduce((p,q)=>Math.abs(q[0]-x)<Math.abs(p[0]-x)?q:p), idle=read.textContent;
   hit.addEventListener("pointermove",e=>{const r=svg.getBoundingClientRect(), xv=xmin+((e.clientX-r.left)/r.width*W-m.l)/(W-m.l-m.r)*(xmax-xmin), p=near(c,xv);
@@ -574,44 +768,61 @@ function curve(host,read,it){
 function play(svg){svg.classList.add("play")}
 
 /* ---------- journey: scroll position drives a camera along the diagram ---------- */
-function journey(){
+function journey(items){
   const sec=$("#journey"), stick=$("#jstick"), track=$("#jtrack"), cap=$("#jcap"), bar=$("#jbar");
-  const items=D.stages, n=items.length, ST=250, padL=330, padR=380, HJ=600, s=2.6, top0=178, T=100*s, yE=92, yM=top0+T+78;
+  const n=items.length, ST=250, padL=330, padR=380, HJ=600, s=2.6, top0=178, T=100*s, yE=92, yM=top0+T+78;
   const WJ=padL+n*ST+padR, xe=padL+n*ST+10;
   const svg=el("svg",{viewBox:`0 0 ${WJ} ${HJ}`,role:"img","aria-label":"The energy chain, component by component"});
   const defs=el("defs");svg.appendChild(defs);
-  const grad=(gid,y1,y2,c)=>{const g=el("linearGradient",{id:gid,gradientUnits:"userSpaceOnUse",x1:0,x2:0,y1,y2});g.appendChild(el("stop",{offset:"0","stop-color":"var(--flow)","stop-opacity":.6}));g.appendChild(el("stop",{offset:".6","stop-color":c,"stop-opacity":.55}));g.appendChild(el("stop",{offset:"1","stop-color":c,"stop-opacity":.9}));defs.appendChild(g)};
+  const grad=(gid,y2,c)=>{const g=el("linearGradient",{id:gid,gradientUnits:"userSpaceOnUse",x1:0,x2:0,y1:0,y2});g.appendChild(el("stop",{offset:"0","stop-color":"var(--flow)","stop-opacity":.6}));g.appendChild(el("stop",{offset:".6","stop-color":c,"stop-opacity":.55}));g.appendChild(el("stop",{offset:"1","stop-color":c,"stop-opacity":.9}));defs.appendChild(g);return g};
   const trunk=el("g",{});svg.appendChild(trunk); const stg=el("g",{});svg.appendChild(stg); const over=el("g",{});svg.appendChild(over);
-  let top=top0, bot=top0+T, pts=[[padL,top]], ptsB=[[padL,bot]], left=100, seg=null;
-  const stops=[{x:padL-70,start:true}];
-  items.forEach((it,i)=>{
-    const x=padL+i*ST, xi=x+56, xt=xi+52;
-    if(it.seg!==seg){seg=it.seg;const g=D.segs.find(q=>q.key===seg);
-      over.appendChild(el("line",{x1:x+14,x2:x+14,y1:top-10,y2:bot+10,stroke:"var(--bg)","stroke-width":2.5,"stroke-dasharray":"1 6","stroke-linecap":"round"}));
-      over.appendChild(el("text",{x:x+28,y:top+it.e*s+26,class:"partname","font-size":11},g.name.toUpperCase()))}
-    const G=el("g",{class:"st","data-i":i});
-    if(it.e>0){const t=Math.max(it.e*s,1.4);grad("je"+i,top,yE,"var(--elec)");jbranch(G,xi,top,xt,yE,t,-1,"url(#je"+i+")","var(--elec)");jlabel(G,xt,yE-30,it.short+(it.m>0?" (electrical)":""),it.e);pts.push([xi,top],[xi,top+it.e*s]);top+=it.e*s}
-    if(it.m>0){const t=Math.max(it.m*s,1.4);grad("jm"+i,bot,yM,"var(--mech)");jbranch(G,xi,bot,xt,yM,t,1,"url(#jm"+i+")","var(--mech)");jlabel(G,xt,yM+24,it.short+(it.e>0?" (frictional)":""),it.m);ptsB.push([xi,bot],[xi,bot-it.m*s]);bot-=it.m*s}
-    left-=it.loss; it.left=left;
-    G.appendChild(el("text",{x:x+ST-18,y:(top+bot)/2+5,"text-anchor":"end","font-size":15,"font-weight":600,class:"left"},f1(left)));
-    stg.appendChild(G); stops.push({x:xi+40,it,i});
-  });
-  pts.push([xe,top]);ptsB.push([xe,bot]);
   const tg=el("linearGradient",{id:"jt",x1:0,x2:1,y1:0,y2:0});tg.appendChild(el("stop",{offset:"0","stop-color":"var(--flow)","stop-opacity":.8}));tg.appendChild(el("stop",{offset:"1","stop-color":"var(--flow)","stop-opacity":.62}));defs.appendChild(tg);
-  trunk.appendChild(el("path",{d:"M"+pts.map(p=>p.join(",")).join("L")+"L"+ptsB.reverse().map(p=>p.join(",")).join("L")+"Z",fill:"url(#jt)"}));
-  trunk.appendChild(el("rect",{x:padL-8,y:top0,width:8,height:T,fill:"var(--flow)",rx:2}));
-  trunk.appendChild(el("rect",{x:xe,y:top,width:8,height:bot-top,fill:"var(--flow)",rx:2}));
-  big(padL-26,top0+T/2,"end","100",["units of energy","captured by the rotor"]); big(xe+26,(top+bot)/2,"start",f1(D.wheels),["units reach","the wheels"]);
+  const tpath=el("path",{fill:"url(#jt)"}), endRect=el("rect",{x:xe,width:8,fill:"var(--flow)",rx:2});
+  trunk.appendChild(tpath);trunk.appendChild(el("rect",{x:padL-8,y:top0,width:8,height:T,fill:"var(--flow)",rx:2}));trunk.appendChild(endRect);
+  // the elements of each stop are made once; draw() then sets their sizes from the values in view
+  const els=[], stops=[{x:padL-70,start:true}]; let seg=null;
+  items.forEach((it,i)=>{
+    const x=padL+i*ST, xi=x+56, xt=xi+52, o={xi,xt}, hasE=it.e>0||it.climate, hasM=it.m>0;
+    if(it.seg!==seg){seg=it.seg;const g=D.segs.find(q=>q.key===seg);
+      o.sep=el("line",{x1:x+14,x2:x+14,stroke:"var(--bg)","stroke-width":2.5,"stroke-dasharray":"1 6","stroke-linecap":"round"});over.appendChild(o.sep);
+      o.pn=el("text",{x:x+28,class:"partname","font-size":11},g.name.toUpperCase());over.appendChild(o.pn)}
+    const G=el("g",{class:"st","data-i":i});
+    if(hasE){o.eg=grad("je"+i,yE,"var(--elec)");o.ep=el("path",{fill:"url(#je"+i+")"});o.ec=el("rect",{y:yE-5,height:5,rx:2.5,fill:"var(--elec)"});G.appendChild(o.ep);G.appendChild(o.ec);o.ev=jlabel(G,xt,yE-30,it.short+(hasM?" (electrical)":""))}
+    if(hasM){o.mg=grad("jm"+i,yM,"var(--mech)");o.mp=el("path",{fill:"url(#jm"+i+")"});o.mc=el("rect",{y:yM,height:5,rx:2.5,fill:"var(--mech)"});G.appendChild(o.mp);G.appendChild(o.mc);o.mv=jlabel(G,xt,yM+24,it.short+(hasE?" (frictional)":""))}
+    o.left=el("text",{x:x+ST-18,"text-anchor":"end","font-size":15,"font-weight":600,class:"left"});G.appendChild(o.left);
+    stg.appendChild(G); els.push(o); stops.push({x:xi+40,it,i});
+  });
+  big(padL-26,top0+T/2,"end","100",["units of energy","captured by the rotor"]); const out=big(xe+26,0,"start","",["units reach","the wheels"]);
   stops.push({x:xe+90,end:true});
   track.appendChild(svg);
 
   // progress bar, one button per part
-  const segBtns=D.segs.map(g=>{const b=h("button","",g.id==="wind-farm"?"Wind farm":g.name);b.type="button";b.style.setProperty("--n",g.stages.length);b.addEventListener("click",()=>jump(1+items.findIndex(it=>it.seg===g.key)));bar.appendChild(b);return b});
+  const segN=D.segs.map(g=>items.filter(it=>it.seg===g.key).length);
+  const segBtns=D.segs.map((g,gi)=>{const b=h("button","",g.id==="wind-farm"?"Wind farm":g.name);b.type="button";b.style.setProperty("--n",segN[gi]);b.addEventListener("click",()=>jump(1+items.findIndex(it=>it.seg===g.key)));bar.appendChild(b);return b});
   // anchors so the top links land on the right part
   const anchors=D.segs.map(g=>{const a=h("span","anchor");a.id=g.id;sec.appendChild(a);return [a,1+items.findIndex(it=>it.seg===g.key)]});
 
-  let cur=-1, total=1, timer=null, pending=null;
+  let cur=-1, total=1, timer=null, pending=null, fNow=0;
   goStage=key=>{const i=items.findIndex(it=>it.key===key);if(i<0)return;pending=key;jump(1+i);update()};
+  function draw(V,live){
+    let top=top0, bot=top0+T; const pts=[[padL,top]], ptsB=[[padL,bot]];
+    V.items.forEach((vi,i)=>{
+      const o=els[i];
+      if(o.sep){o.sep.setAttribute("y1",top-10);o.sep.setAttribute("y2",bot+10);o.pn.setAttribute("y",top+vi.e*s+26)}
+      if(o.ep){const on=vi.e>1e-6, t=Math.max(vi.e*s,1.4);o.ep.style.display=o.ec.style.display=on?"":"none";
+        if(on){o.eg.setAttribute("y1",top);o.ep.setAttribute("d",bpath(o.xi,top,o.xt,yE,t,-1));o.ec.setAttribute("x",o.xt-Math.max(t,4)/2);o.ec.setAttribute("width",Math.max(t,4))}
+        o.ev.textContent=fl(vi.e);pts.push([o.xi,top],[o.xi,top+vi.e*s]);top+=vi.e*s}
+      if(o.mp){const on=vi.m>1e-6, t=Math.max(vi.m*s,1.4);o.mp.style.display=o.mc.style.display=on?"":"none";
+        if(on){o.mg.setAttribute("y1",bot);o.mp.setAttribute("d",bpath(o.xi,bot,o.xt,yM,t,1));o.mc.setAttribute("x",o.xt-Math.max(t,4)/2);o.mc.setAttribute("width",Math.max(t,4))}
+        o.mv.textContent=fl(vi.m);ptsB.push([o.xi,bot],[o.xi,bot-vi.m*s]);bot-=vi.m*s}
+      o.left.setAttribute("y",(top+bot)/2+5);o.left.textContent=f1(vi.left);
+    });
+    pts.push([xe,top]);ptsB.push([xe,bot]);
+    tpath.setAttribute("d","M"+pts.map(p=>p.join(",")).join("L")+"L"+ptsB.reverse().map(p=>p.join(",")).join("L")+"Z");
+    endRect.setAttribute("y",top);endRect.setAttribute("height",Math.max(bot-top,0));
+    out.forEach((t,i)=>t.setAttribute("y",(top+bot)/2+(i?7+i*19:0)));out[0].textContent=f1(V.wheels);
+    if(live&&cur>=0)caption(stops[cur],true);
+  }
   function layout(){
     const vh=window.innerHeight; sec.style.height=Math.round(stops.length*0.6*vh+stick.offsetHeight)+"px";
     total=sec.offsetHeight-stick.offsetHeight; anchors.forEach(([a,i])=>a.style.top=Math.round(i/(stops.length-1)*total)+"px"); update();
@@ -619,46 +830,54 @@ function journey(){
   function jump(i){const y=sec.getBoundingClientRect().top+window.scrollY+i/(stops.length-1)*total;window.scrollTo({top:y,behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"})}
   function update(){
     const r=sec.getBoundingClientRect(), off=stick.getBoundingClientRect().top-r.top;
-    const p=Math.min(1,Math.max(0,off/total)), f=p*(stops.length-1), i0=Math.min(stops.length-2,Math.floor(f)); let t=f-i0; t=t*t*(3-2*t);
+    const p=Math.min(1,Math.max(0,off/total)), f=p*(stops.length-1), i0=Math.min(stops.length-2,Math.floor(f)); let t=f-i0; t=t*t*(3-2*t); fNow=f;
     const xc=stops[i0].x+(stops[i0+1].x-stops[i0].x)*t, k=track.clientHeight/HJ, vw=track.clientWidth;
     let tx=vw*(vw>900?0.42:0.5)-xc*k; tx=Math.min(vw>900?60:16,Math.max(vw-WJ*k-16,tx));
     svg.style.transform=`translate3d(${tx.toFixed(1)}px,0,0)`;
     const c=Math.round(f); if(c!==cur){cur=c;caption(stops[c]);if($("#drawer").classList.contains("open")){stops[c].it?details(stops[c].it):closeDetails()}stg.querySelectorAll("g.st").forEach(g=>g.classList.toggle("off",stops[c].it?+g.dataset.i!==stops[c].i:false))}
     // part progress and top navigation
-    let acc=0;const fi=f-1; D.segs.forEach((g,gi)=>{const m=g.stages.length,pp=Math.min(1,Math.max(0,(fi-acc+0.5)/m));segBtns[gi].style.setProperty("--p",pp);segBtns[gi].classList.toggle("on",stops[c].it&&stops[c].it.seg===g.key);acc+=m});
+    let acc=0;const fi=f-1; D.segs.forEach((g,gi)=>{const m=segN[gi],pp=Math.min(1,Math.max(0,(fi-acc+0.5)/m));segBtns[gi].style.setProperty("--p",pp);segBtns[gi].classList.toggle("on",stops[c].it&&stops[c].it.seg===g.key);acc+=m});
     const inJ=r.top<window.innerHeight*0.5&&r.bottom>window.innerHeight*0.5, ab=document.getElementById("about").getBoundingClientRect().top<window.innerHeight*0.6;
     if(pending&&inJ&&stops[c].it&&stops[c].it.key===pending){details(stops[c].it);pending=null}
     if(!inJ&&!pending)closeDetails();
     const id=ab?"about":inJ?(stops[c].it?D.segs.find(g=>g.key===stops[c].it.seg).id:(stops[c].end?"vehicle":"turbine")):"overview";
     document.querySelectorAll("#nav a").forEach(a=>a.setAttribute("aria-current",String(a.getAttribute("href")==="#"+id)));
   }
-  function caption(st){
+  function caption(st,live){
     let html;
     if(st.start)html=`<div><p class="k">Start</p><h3>At the rotor shaft</h3><p>The blades have turned wind into rotation. Call the energy in the shaft 100 units and follow it from here.</p></div><div class="jnums"><div><b>100</b><span>units to begin with</span></div></div>`;
-    else if(st.end)html=`<div><p class="k">Arrival</p><h3>At the wheels</h3><p>${f1(D.wheels)} of the 100 units arrive as motion. ${f1(D.totE)} were lost as electrical heat and ${f1(D.totM)} as frictional loss.</p></div><div class="jnums"><div><b>${f1(D.wheels)}</b><span>units reach the wheels</span></div></div>`;
-    else{const it=st.it,g=D.segs.find(q=>q.key===it.seg);
-      html=`<div><p class="k">${g.name} · stop ${st.i+1} of ${n}</p><h3>${it.name.replace(/ \(.*\)$/,"")}</h3><p>${DESC[it.key]||""}</p><button type="button" class="more">Further details</button>${it.key==="ev_transmission"?`<div class="subs"><span>${DRIVELINE_PARTS.join(" · ")}</span></div>`:(it.key==="gearbox"&&it.subs.length)?`<div class="subs">${it.subs.map(x=>`<span>${x.name} <b>${fl(x.loss)}</b></span>`).join("")}</div>`:""}</div>
-      <div class="jnums"><div><b>${fl(it.loss)}</b><span>units lost here</span></div><div><b>${f1(it.left)}</b><span>still on the way</span></div><div><b>${lossPct(it.eta)}</b><span>of the energy arriving</span></div></div>`}
-    clearTimeout(timer);cap.classList.add("swap");timer=setTimeout(()=>{cap.innerHTML=html;cap.classList.remove("swap")},cap.innerHTML?150:0);
+    else if(st.end)html=`<div><p class="k">Arrival</p><h3>At the wheels</h3><p>${f1(V.wheels)} of the 100 units arrive as motion. ${f1(V.totE)} were lost as electrical heat and ${f1(V.totM)} as frictional loss.</p></div><div class="jnums"><div><b>${f1(V.wheels)}</b><span>units reach the wheels</span></div></div>`;
+    else{const it=st.it,vi=V.items[st.i],g=D.segs.find(q=>q.key===it.seg);
+      html=`<div><p class="k">${g.name} · stop ${st.i+1} of ${n}</p><h3>${it.name.replace(/ \(.*\)$/,"")}</h3><p>${DESC[it.key]||""}</p><button type="button" class="more">Further details</button>${it.key==="ev_transmission"?`<div class="subs"><span>${DRIVELINE_PARTS.join(" · ")}</span></div>`:(it.key==="gearbox"&&vi.subs.length)?`<div class="subs">${vi.subs.map(x=>`<span>${x.name} <b>${fl(x.loss)}</b></span>`).join("")}</div>`:""}</div>
+      <div class="jnums"><div><b>${fl(vi.loss)}</b><span>units lost here</span></div><div><b>${f1(vi.left)}</b><span>still on the way</span></div><div><b>${lossPct(vi.eta)}</b><span>of the energy arriving</span></div></div>`}
+    if(live){ // values changed under a caption that is already shown: replace the figures in place, keep focus on the button
+      if(cap.classList.contains("swap")||!cap.firstChild){clearTimeout(timer);cap.innerHTML=html;cap.classList.remove("swap");return}
+      const t=document.createElement("div");t.innerHTML=html;
+      [".jnums",".subs","div>p:not(.k)"].forEach(q=>{const a=cap.querySelector(q),b=t.querySelector(q);if(a&&b&&a.innerHTML!==b.innerHTML)a.innerHTML=b.innerHTML});
+      return}
+    clearTimeout(timer);cap.classList.add("swap");timer=setTimeout(()=>{cap.innerHTML=html;cap.classList.remove("swap");update()},cap.innerHTML?150:0);
   }
-  const onScroll=()=>update();
-  window.addEventListener("scroll",onScroll,{passive:true});window.addEventListener("resize",layout);
-  cap.addEventListener("click",e=>{if(e.target.closest(".more")&&stops[cur]&&stops[cur].it)details(stops[cur].it)});
-  cap.innerHTML="";layout();
+  cap.innerHTML="";draw(V);layout();
+  return{draw,update,layout,
+    more(){if(stops[cur]&&stops[cur].it)details(stops[cur].it)},
+    // where the view is, so a change of mode (which changes the number of stops) can return to the same stop
+    where(){const off=stick.getBoundingClientRect().top-sec.getBoundingClientRect().top;if(off<=0||off>=total||cur<0)return null;const st=stops[cur];return{key:st.start?"start":st.end?"end":st.it.key,d:fNow-cur}},
+    restore(k){if(!k)return;let i=k.key==="start"?0:k.key==="end"?stops.length-1:stops.findIndex(q=>q.it&&q.it.key===k.key);if(i<0)i=stops.findIndex(q=>q.it&&q.it.key===D.cond.temp.after);
+      const f=Math.min(stops.length-1.001,Math.max(0.001,i+k.d));window.scrollTo({top:sec.getBoundingClientRect().top+window.scrollY+f/(stops.length-1)*total-(parseFloat(getComputedStyle(stick).top)||0),behavior:"instant"});update()},
+    destroy(){clearTimeout(timer);bar.innerHTML="";track.innerHTML="";cap.innerHTML="";cap.classList.remove("swap");anchors.forEach(([a])=>a.remove())}};
 
-  function jbranch(G,xa,y0,xb,yT,t,dir,fill,capc){
+  function bpath(xa,y0,xb,yT,t,dir){
     const R=34, a=dir<0?y0:y0-t, b=a+t, l=xb-t/2, r=xb+t/2;
-    const dd=dir<0?`M${xa},${a}Q${l},${a} ${l},${a-R}L${l},${yT}L${r},${yT}L${r},${b-R}Q${r},${b} ${xa},${b}Z`:`M${xa},${b}Q${l},${b} ${l},${b+R}L${l},${yT}L${r},${yT}L${r},${a+R}Q${r},${a} ${xa},${a}Z`;
-    G.appendChild(el("path",{d:dd,fill}));
-    G.appendChild(el("rect",{x:xb-Math.max(t,4)/2,y:dir<0?yT-5:yT,width:Math.max(t,4),height:5,rx:2.5,fill:capc}));
+    return dir<0?`M${xa},${a}Q${l},${a} ${l},${a-R}L${l},${yT}L${r},${yT}L${r},${b-R}Q${r},${b} ${xa},${b}Z`:`M${xa},${b}Q${l},${b} ${l},${b+R}L${l},${yT}L${r},${yT}L${r},${a+R}Q${r},${a} ${xa},${a}Z`;
   }
-  function jlabel(G,xx,yy,name,val){
+  function jlabel(G,xx,yy,name){
     G.appendChild(el("text",{x:xx,y:yy,"text-anchor":"middle","font-size":14},name));
-    G.appendChild(el("text",{x:xx,y:yy+19,"text-anchor":"middle","font-size":15,"font-weight":600},fl(val)));
+    return G.appendChild(el("text",{x:xx,y:yy+19,"text-anchor":"middle","font-size":15,"font-weight":600}));
   }
   function big(xx,yy,anchor,num,lines){
-    over.appendChild(el("text",{x:xx,y:yy,"text-anchor":anchor,"font-size":64,class:"num"},num));
-    lines.forEach((l,i)=>over.appendChild(el("text",{x:xx,y:yy+26+i*19,"text-anchor":anchor,"font-size":15,class:"dimtxt"},l)));
+    const a=[over.appendChild(el("text",{x:xx,y:yy,"text-anchor":anchor,"font-size":64,class:"num"},num))];
+    lines.forEach((l,i)=>a.push(over.appendChild(el("text",{x:xx,y:yy+26+i*19,"text-anchor":anchor,"font-size":15,class:"dimtxt"},l))));
+    return a;
   }
 }
 })();
