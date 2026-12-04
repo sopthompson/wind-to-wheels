@@ -57,12 +57,12 @@
    "part": null,
    "loss_class": null,
    "label": "Wheels",
-   "value": 59.1186,
-   "value_text": "59.1",
+   "value": 58.7688,
+   "value_text": "58.8",
    "x": 0.9084,
    "y": 0.6546,
    "w": 0.0724,
-   "h": 0.1213
+   "h": 0.1206
   },
   {
    "id": "sink-electrical-loss",
@@ -72,12 +72,12 @@
    "part": null,
    "loss_class": null,
    "label": "Electrical loss",
-   "value": 31.4715,
-   "value_text": "31.5",
+   "value": 33.7132,
+   "value_text": "33.7",
    "x": 0.9084,
    "y": 0.0292,
    "w": 0.0873,
-   "h": 0.08
+   "h": 0.0822
   },
   {
    "id": "sink-mechanical-loss",
@@ -87,10 +87,10 @@
    "part": null,
    "loss_class": null,
    "label": "Frictional loss",
-   "value": 9.41,
-   "value_text": "9.4",
+   "value": 7.518,
+   "value_text": "7.5",
    "x": 0.9084,
-   "y": 0.9236,
+   "y": 0.9217,
    "w": 0.0881,
    "h": 0.0682
   },
@@ -522,12 +522,12 @@
    "part": null,
    "loss_class": "electrical",
    "label": "Auxiliaries",
-   "value": 2.6656,
-   "value_text": "2.7",
+   "value": 3.9152,
+   "value_text": "3.9",
    "x": 0.6795,
-   "y": 0.5281,
+   "y": 0.5269,
    "w": 0.0642,
-   "h": 0.0424
+   "h": 0.0435
   },
   {
    "id": "battery_discharge",
@@ -537,12 +537,12 @@
    "part": null,
    "loss_class": "electrical",
    "label": "Battery",
-   "value": 1.2512,
-   "value_text": "1.25",
+   "value": 2.8975,
+   "value_text": "2.9",
    "x": 0.6953,
-   "y": 0.5709,
+   "y": 0.5707,
    "w": 0.0449,
-   "h": 0.0393
+   "h": 0.0407
   },
   {
    "id": "power_unit",
@@ -552,12 +552,12 @@
    "part": "electrical",
    "loss_class": "electrical",
    "label": "Power unit (inverter and motor)",
-   "value": 2.0879,
-   "value_text": "2.1",
+   "value": 1.4337,
+   "value_text": "1.43",
    "x": 0.7111,
-   "y": 0.6105,
+   "y": 0.6116,
    "w": 0.1801,
-   "h": 0.0416
+   "h": 0.0398
   },
   {
    "id": "power_unit.bearings_and_windage",
@@ -567,27 +567,12 @@
    "part": null,
    "loss_class": "mechanical",
    "label": "Motor bearings and windage",
-   "value": 0.689,
-   "value_text": "0.69",
+   "value": 0.6849,
+   "value_text": "0.68",
    "x": 0.6588,
-   "y": 0.7785,
+   "y": 0.8016,
    "w": 0.1749,
-   "h": 0.0388
-  },
-  {
-   "id": "friction_brakes",
-   "key": "friction_brakes",
-   "child": null,
-   "kind": "stage",
-   "part": null,
-   "loss_class": "mechanical",
-   "label": "Friction brakes",
-   "value": 0.109,
-   "value_text": "0.109",
-   "x": 0.7342,
-   "y": 0.8176,
-   "w": 0.0995,
-   "h": 0.0381
+   "h": 0.039
   },
   {
    "id": "ev_transmission",
@@ -597,12 +582,12 @@
    "part": null,
    "loss_class": null,
    "label": "Driveline",
-   "value": 4.458,
-   "value_text": "4.5",
+   "value": 2.6791,
+   "value_text": "2.7",
    "x": 0.6068,
-   "y": 0.8955,
+   "y": 0.8973,
    "w": 0.069,
-   "h": 0.0485
+   "h": 0.045
   },
   {
    "id": "ev_transmission.gear_meshes",
@@ -612,12 +597,12 @@
    "part": null,
    "loss_class": "mechanical",
    "label": "Gear meshes",
-   "value": null,
-   "value_text": null,
-   "x": 0.7446,
-   "y": 0.8602,
-   "w": 0.0891,
-   "h": 0.0244
+   "value": 0.8132,
+   "value_text": "0.81",
+   "x": 0.7165,
+   "y": 0.8607,
+   "w": 0.1171,
+   "h": 0.0233
   },
   {
    "id": "ev_transmission.bearings",
@@ -627,12 +612,12 @@
    "part": null,
    "loss_class": "mechanical",
    "label": "Bearings",
-   "value": null,
-   "value_text": null,
-   "x": 0.7683,
-   "y": 0.8854,
-   "w": 0.0654,
-   "h": 0.0247
+   "value": 0.8954,
+   "value_text": "0.90",
+   "x": 0.7402,
+   "y": 0.886,
+   "w": 0.0935,
+   "h": 0.0235
   },
   {
    "id": "ev_transmission.churning_and_drag",
@@ -642,12 +627,12 @@
    "part": null,
    "loss_class": "mechanical",
    "label": "Churning and drag",
-   "value": null,
-   "value_text": null,
-   "x": 0.7133,
-   "y": 0.9117,
-   "w": 0.1204,
-   "h": 0.0229
+   "value": 0.3458,
+   "value_text": "0.35",
+   "x": 0.6852,
+   "y": 0.912,
+   "w": 0.1485,
+   "h": 0.0224
   },
   {
    "id": "ev_transmission.seals",
@@ -657,12 +642,12 @@
    "part": null,
    "loss_class": "mechanical",
    "label": "Seals",
-   "value": null,
-   "value_text": null,
-   "x": 0.7881,
-   "y": 0.9367,
-   "w": 0.0456,
-   "h": 0.0238
+   "value": 0.6247,
+   "value_text": "0.62",
+   "x": 0.76,
+   "y": 0.9371,
+   "w": 0.0737,
+   "h": 0.023
   }
  ]
 }

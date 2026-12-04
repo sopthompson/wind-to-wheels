@@ -311,14 +311,14 @@ const DESC={main_bearing:"Two large bearings that carry the rotor shaft.",gearbo
 array_cable:"Seabed cables that link 175 turbines to two offshore substations.",offshore_substation:"Raises the voltage to 150 kV for the trip to shore.",export_cable:"Four cables, each 54 km long, under the sea to Kent.",onshore_substation:"Raises the voltage to 400 kV for the national grid.",
 ohl_400kV:"The national high-voltage network of pylons and substations.",tx_275_33:"Regional lines and transformers that step down from the grid.",cable_33kV:"Cables between regional and local substations.",tx_33_11:"The local substation, stepping down to 11 kV.",cable_11kV:"Cables that feed each neighbourhood.",tx_11_0415:"The street transformer that supplies homes.",cable_415V:"Street cables that run past each house.",service_cable:"The cable from the street into the house.",in_home_cable:"Wiring from the meter to the charger.",
 charging:"The charger and the car's electronics turn mains AC into stored energy.",
-battery_discharge:"Heat from the battery's internal resistance.",auxiliaries:"Computers, pumps and lights that run while driving.",power_unit:"The inverter and motor turn stored energy into torque.",ev_transmission:"Reduction gear, differential and drive shafts.",friction_brakes:"Braking energy that regeneration cannot recover.",
+battery_discharge:"Heat from the battery's internal resistance.",auxiliaries:"Computers, pumps and lights that run while driving.",power_unit:"The inverter and motor turn stored energy into torque.",ev_transmission:"Reduction gear, differential and drive shafts.",
 climate:"Cabin heating or cooling, and the other extra losses of a hot or cold car. From tests of whole cars."};
 const PART={
  turbine:["Part one","Inside the turbine","The rotor shaft turns slowly, so a gearbox speeds it up to drive a generator. A converter and a transformer then prepare the power for the cables. The gearbox, the generator and the converter take most of the loss."],
  "wind-farm":["Part two","Under the sea","Cables collect the power from 175 turbines and carry it 54 km to shore. Long undersea cables lose a little power whenever they are live, even in light wind."],
  grid:["Part three","Across the grid","The national network carries the power across the country with little loss. The local network loses more, mostly in the low-voltage cables and transformers close to home."],
  charging:["Part four","At the charger","A 7 kW home charger and the car's electronics turn mains electricity into stored energy. About a tenth is lost, part of it in keeping the car awake while it charges. It is the largest single step in the chain."],
- vehicle:["Part five","In the car","The battery, inverter, motor and reduction gear turn stored energy into motion. Friction in the driveline is the largest loss here, and also the least certain number on this page."]};
+ vehicle:["Part five","In the car","The battery, inverter, motor and reduction gear turn stored energy into motion. These losses were measured on this car. How much of the loss between inverter and wheels is friction in the driveline is an estimate."]};
 const NAVID={turbine:"turbine","wind-farm":"wind-farm",grid:"grid",charging:"charging",vehicle:"vehicle"};
 
 /* ---------- yearly average or chosen conditions ---------- */
@@ -412,12 +412,11 @@ function setMode(c){
   J=journey(c?CCH:D.stages);paint();J.restore(keep);
 }
 
-fetch("data.json?v=6cbbb42a").then(r=>r.json()).then(d=>{D=d;init()}).catch(()=>{$("#fig-full").textContent="The data did not load. Reload the page."});
+fetch("data.json?v=11eb8335").then(r=>r.json()).then(d=>{D=d;init()}).catch(()=>{$("#fig-full").textContent="The data did not load. Reload the page."});
 
 const f1=v=>v.toFixed(1), fl=v=>v>=1?v.toFixed(1):v>=0.1?v.toFixed(2):v.toFixed(2);
 const eff=x=>(x*100).toFixed(x>0.995?2:1)+"%";
 const lossPct=x=>{const v=(1-x)*100;return (v>=1?v.toFixed(1):String(+v.toPrecision(2)))+"%"};
-const DRIVELINE_PARTS=["Gear meshes","Bearings","Differential","Seals","Oil churning","CV joints"];
 
 function init(){
   D.stages=D.stages.filter(s=>s.loss!=null);
@@ -473,7 +472,7 @@ function init(){
   ].map(x=>`<div><b>${x[0]}</b><h3>${x[1]}</h3><b style="margin-top:1.1rem">${x[2]}</b><h3>${x[3]}</h3></div>`).join("");
   $("#natnote").textContent="Assumptions: the Climate Change Committee's pathway of about "+Math.round(Z.inputs.ev_share*100)+"% electric cars by "+Z.inputs.year+"; a fleet of "+Z.inputs.cars_total_m.toFixed(1)+" million cars, as at the end of 2025; every car and every wind farm like the ones in this study; the same mileage and prices as above. Britain's plan for 2030 is "+Z.inputs.wind_2030_GW+".";
   const c={High:0,Medium:0,Low:0};D.stages.forEach(s=>c[s.conf]++);
-  $("#sure").textContent="These are estimates. About half of the "+D.stages.length+" component values rest on assumed inputs, such as gear and bearing dimensions that manufacturers do not publish. The vehicle total comes from one published measurement. The paper sets out each source and its uncertainty.";
+  $("#sure").textContent="These are estimates. About half of the "+D.stages.length+" component values rest on assumed inputs, such as gear and bearing dimensions that manufacturers do not publish. The vehicle values come from one published measurement. The paper sets out each source and its uncertainty.";
 }
 
 /* ---------- diagram: a trunk with one branch per loss ---------- */
@@ -604,7 +603,7 @@ function phoneTop(host,V){
   let a=host.querySelector("a.full");
   if(!a){a=document.createElement("a");a.className="full";a.target="_blank";a.rel="noopener";a.textContent="See every component in one diagram";
     const dark=()=>{const t=document.documentElement.getAttribute("data-theme");return t?t==="dark":matchMedia("(prefers-color-scheme: dark)").matches};
-    a.href="sankey_light.svg?v=6cbbb42a";a.addEventListener("click",()=>{a.href=dark()?"sankey_dark.svg?v=6cbbb42a":"sankey_light.svg?v=6cbbb42a"});
+    a.href="sankey_light.svg?v=11eb8335";a.addEventListener("click",()=>{a.href=dark()?"sankey_dark.svg?v=11eb8335":"sankey_light.svg?v=11eb8335"});
     host.appendChild(a)}
   a.hidden=V.cond;   // the full diagram is an image of the yearly averages
 }
@@ -648,10 +647,10 @@ function wideTop(host,V){
 /* ---------- opening diagram as an image with hotspots ---------- */
 function posterTop(host){
   const wrap=h("div","poster"), tip=h("div","tip");
-  wrap.innerHTML='<img class="lt" src="sankey_light.svg?v=6cbbb42a" alt="Sankey diagram: of 100 units of energy captured by the rotor, '+f1(D.wheels)+' reach the wheels, '+f1(D.totE)+' are lost as electrical heat and '+f1(D.totM)+' as frictional loss."><img class="dk" src="sankey_dark.svg?v=6cbbb42a" alt="">';
+  wrap.innerHTML='<img class="lt" src="sankey_light.svg?v=11eb8335" alt="Sankey diagram: of 100 units of energy captured by the rotor, '+f1(D.wheels)+' reach the wheels, '+f1(D.totE)+' are lost as electrical heat and '+f1(D.totM)+' as frictional loss."><img class="dk" src="sankey_dark.svg?v=11eb8335" alt="">';
   host.appendChild(wrap);host.appendChild(tip);
   const key=document.querySelector("#overview .key"); if(key)key.hidden=true;
-  fetch("sankey_nodes.json?v=6cbbb42a").then(r=>r.json()).then(j=>{
+  fetch("sankey_nodes.json?v=11eb8335").then(r=>r.json()).then(j=>{
     j.nodes.filter(n=>n.key).forEach(n=>{
       const st=D.stages.find(q=>q.key===n.key); if(!st)return;
       const b=document.createElement("button");b.type="button";b.setAttribute("aria-label",n.label+": see details");
@@ -669,7 +668,8 @@ function posterTop(host){
 
 /* ---------- further details ---------- */
 const DIST="A share of Britain's distribution losses. A published study of British networks puts the total at 5.8 to 6.6% and gives the split between voltage levels. This page uses the middle of that range. It is an average, not a model of one street.";
-const VEH="A share of one published measurement: a Tesla Model 3 delivers 84% of its battery energy to the road on the WLTC test cycle. The split between components comes from a drive-cycle model and is indicative.";
+const VEH="Measured on this car by Rosenberger et al. (2024): the share of battery energy lost here on the WLTP test cycle, at 23 °C with heating and cooling off.";
+const VEHPD="The power unit and driveline together were measured on this car by Rosenberger et al. (2024). The split between power unit and driveline is an estimate from a published transmission study.";
 const MODEL={
  main_bearing:"A bearing friction model with rolling, sliding, seal and drag terms, for two spherical roller bearings. Loads come from the rotor's thrust and weight at each wind speed. The bearing size is assumed.",
  gearbox:"The total comes from a published model that treats the gearbox as one unit: a fixed loss plus a loss that grows with load. A component-level calculation then divides that total between its causes: friction where the teeth mesh, bearing friction, oil churning and seals. That calculation uses standard published formulas and the gear and bearing data of a published 2.5 MW gearbox, scaled up to this turbine.",
@@ -686,8 +686,8 @@ const MODEL={
  tx_275_33:DIST,cable_33kV:DIST,tx_33_11:DIST,cable_11kV:DIST,tx_11_0415:DIST,cable_415V:DIST,service_cable:DIST,
  in_home_cable:"The resistance of the wiring from the meter to the charger, carrying 32 A. The cable length is assumed.",
  charging:"Based on published measurements of a Tesla Model 3 on AC charging, from the wall to energy stored in the battery, adjusted to a 7.4 kW home charger.",
- battery_discharge:VEH,auxiliaries:VEH,power_unit:VEH,friction_brakes:VEH,
- ev_transmission:"A published value of 93% for a single-speed reduction gear with its differential and drive shafts. A physics model of the gears alone gives about half this loss, so the true value may be lower."};
+ battery_discharge:VEH,auxiliaries:VEH,power_unit:VEHPD,
+ ev_transmission:VEHPD+" A component-level calculation divides the driveline loss between gear meshes, bearings, oil churning and seals."};
 const TAKE={
  main_bearing:"A very small loss at every wind speed, and much smaller than the first estimate made in 2023.",
  gearbox:"Efficiency falls in light wind, because oil churning and bearing drag do not shrink when the load does.",
@@ -704,11 +704,10 @@ const TAKE={
  cable_415V:"The largest loss in the local network. Heavy electric car charging would raise it.",
  tx_11_0415:"Street transformers are often old, and lose more than modern ones.",
  charging:"Slower charging is less efficient, because the car's electronics stay awake for longer.",
- battery_discharge:"Cold raises the battery's resistance. At 0 °C this loss is roughly three times larger in the model's cold case.",
+ battery_discharge:"Cold raises the battery's resistance, so this loss grows in cold weather.",
  auxiliaries:"A steady drain of a few hundred watts adds up over a journey.",
  power_unit:"The motor and inverter are most efficient at steady speed and less so in stop-start driving.",
- ev_transmission:"The largest frictional loss in the chain, and the least certain number on this page.",
- friction_brakes:"Regenerative braking recovers most braking energy, so little is left for the friction brakes.",
+ ev_transmission:"The second largest frictional loss in the chain, after the turbine gearbox. It is an estimate.",
  climate:"Zero at 22 °C. In freezing weather it can be the largest single loss in the chain."};
 function closeDetails(){const d=$("#drawer");d.classList.remove("open");d.setAttribute("aria-hidden","true");dOpen=null}
 function climateText(){
@@ -848,7 +847,7 @@ function journey(items){
     if(st.start)html=`<div><p class="k">Start</p><h3>At the rotor shaft</h3><p>The blades have turned wind into rotation. Call the energy in the shaft 100 units and follow it from here.</p></div><div class="jnums"><div><b>100</b><span>units to begin with</span></div></div>`;
     else if(st.end)html=`<div><p class="k">Arrival</p><h3>At the wheels</h3><p>${f1(V.wheels)} of the 100 units arrive as motion. ${f1(V.totE)} were lost as electrical heat and ${f1(V.totM)} as frictional loss.</p></div><div class="jnums"><div><b>${f1(V.wheels)}</b><span>units reach the wheels</span></div></div>`;
     else{const it=st.it,vi=V.items[st.i],g=D.segs.find(q=>q.key===it.seg);
-      html=`<div><p class="k">${g.name} · stop ${st.i+1} of ${n}</p><h3>${it.name.replace(/ \(.*\)$/,"")}</h3><p>${DESC[it.key]||""}</p><button type="button" class="more">Further details</button>${it.key==="ev_transmission"?`<div class="subs"><span>${DRIVELINE_PARTS.join(" · ")}</span></div>`:(it.key==="gearbox"&&vi.subs.length)?`<div class="subs">${vi.subs.map(x=>`<span>${x.name} <b>${fl(x.loss)}</b></span>`).join("")}</div>`:""}</div>
+      html=`<div><p class="k">${g.name} · stop ${st.i+1} of ${n}</p><h3>${it.name.replace(/ \(.*\)$/,"")}</h3><p>${DESC[it.key]||""}</p><button type="button" class="more">Further details</button>${((it.key==="gearbox"||it.key==="ev_transmission")&&vi.subs.length)?`<div class="subs">${vi.subs.map(x=>`<span>${x.name} <b>${fl(x.loss)}</b></span>`).join("")}${it.key==="ev_transmission"?"<span>CV joints not quantified</span>":""}</div>`:""}</div>
       <div class="jnums"><div><b>${fl(vi.loss)}</b><span>units lost here</span></div><div><b>${f1(vi.left)}</b><span>still on the way</span></div><div><b>${lossPct(vi.eta)}</b><span>of the energy arriving</span></div></div>`}
     if(live){ // values changed under a caption that is already shown: replace the figures in place, keep focus on the button
       if(cap.classList.contains("swap")||!cap.firstChild){clearTimeout(timer);cap.innerHTML=html;cap.classList.remove("swap");return}
