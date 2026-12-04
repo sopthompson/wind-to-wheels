@@ -118,7 +118,9 @@ svg text.left{fill:#fff;opacity:.92}
 .jnums div{display:flex;flex-direction:column;gap:2px}
 .jnums b{font-family:var(--display);font-weight:400;font-size:2.2rem;line-height:1;font-variant-numeric:tabular-nums}
 .jnums span{font-size:.76rem;color:var(--ink2);white-space:nowrap}
-@media (max-width:700px){.jcap .in{grid-template-columns:1fr}.jnums b{font-size:1.7rem}}
+@media (max-width:700px){.jcap .in{grid-template-columns:1fr}.jnums{gap:14px}.jnums b{font-size:1.7rem}}
+@media (max-width:380px){.jnums{gap:9px}.jnums div:last-child span{white-space:normal;max-width:6.4em}}
+@media (max-width:340px){.jnums b{font-size:1.5rem}}
 
 /* further details drawer */
 .more{margin-top:.7rem;font:inherit;font-size:.84rem;font-weight:500;color:var(--ink);background:none;border:1px solid var(--rule);border-radius:999px;padding:6px 14px;cursor:pointer;transition:border-color .2s,background .2s}
@@ -284,10 +286,12 @@ const PART={
  vehicle:["Part five","In the car","The battery, inverter, motor and reduction gear turn stored energy into motion. Friction in the driveline is the largest loss here, and also the least certain number on this page."]};
 const NAVID={turbine:"turbine","wind-farm":"wind-farm",grid:"grid",charging:"charging",vehicle:"vehicle"};
 
-fetch("data.json?v=c67b0d5d").then(r=>r.json()).then(d=>{D=d;init()}).catch(()=>{$("#fig-full").textContent="The data did not load. Reload the page."});
+fetch("data.json?v=4f67442e").then(r=>r.json()).then(d=>{D=d;init()}).catch(()=>{$("#fig-full").textContent="The data did not load. Reload the page."});
 
 const f1=v=>v.toFixed(1), fl=v=>v>=1?v.toFixed(1):v>=0.1?v.toFixed(2):v.toFixed(2);
 const eff=x=>(x*100).toFixed(x>0.995?2:1)+"%";
+const lossPct=x=>{const v=(1-x)*100;return (v>=1?v.toFixed(1):String(+v.toPrecision(2)))+"%"};
+const DRIVELINE_PARTS=["Gear meshes","Bearings","Differential","Seals","Oil churning","CV joints"];
 
 function init(){
   D.stages=D.stages.filter(s=>s.loss!=null);
@@ -456,24 +460,24 @@ function phoneTop(host){
   host.appendChild(svg);
   const a=document.createElement("a");a.className="full";a.target="_blank";a.rel="noopener";a.textContent="See every component in one diagram";
   const dark=()=>{const t=document.documentElement.getAttribute("data-theme");return t?t==="dark":matchMedia("(prefers-color-scheme: dark)").matches};
-  a.href="sankey_light.svg?v=c67b0d5d";a.addEventListener("click",()=>{a.href=dark()?"sankey_dark.svg?v=c67b0d5d":"sankey_light.svg?v=c67b0d5d"});
+  a.href="sankey_light.svg?v=4f67442e";a.addEventListener("click",()=>{a.href=dark()?"sankey_dark.svg?v=4f67442e":"sankey_light.svg?v=4f67442e"});
   host.appendChild(a);
 }
 
 /* ---------- opening diagram as an image with hotspots ---------- */
 function posterTop(host){
   const wrap=h("div","poster"), tip=h("div","tip");
-  wrap.innerHTML='<img class="lt" src="sankey_light.svg?v=c67b0d5d" alt="Sankey diagram: of 100 units of energy captured by the rotor, '+f1(D.wheels)+' reach the wheels, '+f1(D.totE)+' are lost as electrical heat and '+f1(D.totM)+' as frictional loss."><img class="dk" src="sankey_dark.svg?v=c67b0d5d" alt="">';
+  wrap.innerHTML='<img class="lt" src="sankey_light.svg?v=4f67442e" alt="Sankey diagram: of 100 units of energy captured by the rotor, '+f1(D.wheels)+' reach the wheels, '+f1(D.totE)+' are lost as electrical heat and '+f1(D.totM)+' as frictional loss."><img class="dk" src="sankey_dark.svg?v=4f67442e" alt="">';
   host.appendChild(wrap);host.appendChild(tip);
   const key=document.querySelector("#overview .key"); if(key)key.hidden=true;
-  fetch("sankey_nodes.json?v=c67b0d5d").then(r=>r.json()).then(j=>{
+  fetch("sankey_nodes.json?v=4f67442e").then(r=>r.json()).then(j=>{
     j.nodes.filter(n=>n.key).forEach(n=>{
       const st=D.stages.find(q=>q.key===n.key); if(!st)return;
       const b=document.createElement("button");b.type="button";b.setAttribute("aria-label",n.label+": see details");
       b.style.left=(n.x*100)+"%";b.style.top=(n.y*100)+"%";b.style.width=(n.w*100)+"%";b.style.height=(n.h*100)+"%";
       b.addEventListener("click",()=>{tip.classList.remove("show");if(goStage)goStage(n.key)});
       b.addEventListener("pointermove",e=>{
-        tip.innerHTML=`<b>${n.label}</b>${n.child?`<span>Part of: ${st.short}</span><br>`:(DESC[n.key]?`<span>${DESC[n.key]}</span><br>`:"")}Loss: ${fl(n.value)} units<br>${n.child?"":"Efficiency: "+eff(st.eta)+"<br>"}<span>Select for details</span>`;
+        tip.innerHTML=`<b>${n.label}</b>${n.child?`<span>Part of: ${st.short}</span><br>`:(DESC[n.key]?`<span>${DESC[n.key]}</span><br>`:"")}${n.value==null?"":`Loss: ${fl(n.value)} units<br>`}${n.child?"":"Efficiency: "+eff(st.eta)+"<br>"}<span>Select for details</span>`;
         const r=host.getBoundingClientRect();let px=e.clientX-r.left+host.scrollLeft+16,py=e.clientY-r.top+16;
         if(px+260>host.scrollLeft+r.width)px-=280; tip.style.left=Math.max(4,px)+"px";tip.style.top=py+"px";tip.classList.add("show")});
       b.addEventListener("pointerleave",()=>tip.classList.remove("show"));
@@ -529,7 +533,7 @@ function details(it){
   const d=$("#drawer"), g=D.segs.find(q=>q.key===it.seg);
   d.innerHTML=`<button type="button" class="x">Close</button>
    <div><p class="k">${g.name}</p><h3>${it.name.replace(/ \(.*\)$/,"")}</h3></div>
-   <div class="facts"><div><b>${eff(it.eta)}</b><span>efficiency, averaged over a year</span></div><div><b>${eff(it.p05)} to ${eff(it.p95)}</b><span>likely range</span></div><div><b>${fl(it.loss)}</b><span>units lost of the original 100</span></div><div><b>${it.conf}</b><span>confidence in this value</span></div></div>
+   <div class="facts"><div><b>${eff(it.eta)}</b><span>efficiency, averaged over a year</span></div><div><b>${eff(it.p05)} to ${eff(it.p95)}</b><span>likely range</span></div><div><b>${fl(it.loss)}</b><span>units lost of the original 100</span></div><div><b>${lossPct(it.eta)}</b><span>of the energy arriving</span></div><div><b>${it.conf}</b><span>confidence in this value</span></div></div>
    <div><h4>How it is modelled</h4><p>${MODEL[it.key]||""}</p></div>
    ${it.curve?`<div><h4>Efficiency against wind speed</h4><div class="chart" id="dchart"></div><p class="read" id="dread">Move over the curve to read values. The shaded band is the low to high case. Above 14 m/s the turbine is at full power and the value stays constant.</p></div>`:""}
    ${TAKE[it.key]?`<div><h4>Takeaway</h4><p class="take">${TAKE[it.key]}</p></div>`:""}
@@ -633,8 +637,8 @@ function journey(){
     if(st.start)html=`<div><p class="k">Start</p><h3>At the rotor shaft</h3><p>The blades have turned wind into rotation. Call the energy in the shaft 100 units and follow it from here.</p></div><div class="jnums"><div><b>100</b><span>units to begin with</span></div></div>`;
     else if(st.end)html=`<div><p class="k">Arrival</p><h3>At the wheels</h3><p>${f1(D.wheels)} of the 100 units arrive as motion. ${f1(D.totE)} were lost as electrical heat and ${f1(D.totM)} as frictional loss.</p></div><div class="jnums"><div><b>${f1(D.wheels)}</b><span>units reach the wheels</span></div></div>`;
     else{const it=st.it,g=D.segs.find(q=>q.key===it.seg);
-      html=`<div><p class="k">${g.name} · stop ${st.i+1} of ${n}</p><h3>${it.name.replace(/ \(.*\)$/,"")}</h3><p>${DESC[it.key]||""}</p><button type="button" class="more">Further details</button>${((it.key==="gearbox"||it.key==="ev_transmission")&&it.subs.length)?`<div class="subs">${it.key==="ev_transmission"?`<span>Indicative split:</span>`:""}${it.subs.map(x=>`<span>${x.name} <b>${x.loss==null?"not quantified":fl(x.loss)}</b></span>`).join("")}</div>`:""}</div>
-      <div class="jnums"><div><b>${fl(it.loss)}</b><span>units lost here</span></div><div><b>${f1(it.left)}</b><span>still on the way</span></div></div>`}
+      html=`<div><p class="k">${g.name} · stop ${st.i+1} of ${n}</p><h3>${it.name.replace(/ \(.*\)$/,"")}</h3><p>${DESC[it.key]||""}</p><button type="button" class="more">Further details</button>${it.key==="ev_transmission"?`<div class="subs"><span>${DRIVELINE_PARTS.join(" · ")}</span></div>`:(it.key==="gearbox"&&it.subs.length)?`<div class="subs">${it.subs.map(x=>`<span>${x.name} <b>${fl(x.loss)}</b></span>`).join("")}</div>`:""}</div>
+      <div class="jnums"><div><b>${fl(it.loss)}</b><span>units lost here</span></div><div><b>${f1(it.left)}</b><span>still on the way</span></div><div><b>${lossPct(it.eta)}</b><span>of the energy arriving</span></div></div>`}
     clearTimeout(timer);cap.classList.add("swap");timer=setTimeout(()=>{cap.innerHTML=html;cap.classList.remove("swap")},cap.innerHTML?150:0);
   }
   const onScroll=()=>update();
