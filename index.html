@@ -139,7 +139,9 @@ svg text.left{fill:#fff;opacity:.92}
 .drawer .facts b{display:block;font-family:var(--display);font-weight:400;font-size:1.6rem;line-height:1.1;font-variant-numeric:tabular-nums}
 .drawer .facts span{font-size:.76rem;color:var(--ink2)}
 .drawer .chart{position:relative}
-.drawer .chart svg{display:block;width:100%;height:auto}
+.drawer .chart>svg{display:block;width:100%;height:auto}
+.drawer .chart .key{margin-bottom:6px;font-size:.76rem}
+.drawer .chart .key svg{display:inline-block;vertical-align:-1px;margin-right:6px}
 .drawer .read{font-size:.8rem;color:var(--ink2);min-height:1.3em;font-variant-numeric:tabular-nums}
 .drawer .foot{font-size:.8rem;color:var(--ink2)}
 
@@ -312,7 +314,7 @@ array_cable:"Seabed cables that link 175 turbines to two offshore substations.",
 ohl_400kV:"The national high-voltage network of pylons and substations.",tx_275_33:"Regional lines and transformers that step down from the grid.",cable_33kV:"Cables between regional and local substations.",tx_33_11:"The local substation, stepping down to 11 kV.",cable_11kV:"Cables that feed each neighbourhood.",tx_11_0415:"The street transformer that supplies homes.",cable_415V:"Street cables that run past each house.",service_cable:"The cable from the street into the house.",in_home_cable:"Wiring from the meter to the charger.",
 charging:"The charger and the car's electronics turn mains AC into stored energy.",
 battery_discharge:"Heat from the battery's internal resistance.",auxiliaries:"Computers, pumps and lights that run while driving.",power_unit:"The inverter and motor turn stored energy into torque.",ev_transmission:"Reduction gear, differential and drive shafts.",
-climate:"Cabin heating or cooling, and the other extra losses of a hot or cold car. From tests of whole cars."};
+cabin_heating:"A resistance heater that warms the cabin in cold weather."};
 const PART={
  turbine:["Part one","Inside the turbine","The rotor shaft turns slowly, so a gearbox speeds it up to drive a generator. A converter and a transformer then prepare the power for the cables. The gearbox, the generator and the converter take most of the loss."],
  "wind-farm":["Part two","Under the sea","Cables collect the power from 175 turbines and carry it 54 km to shore. Long undersea cables lose a little power whenever they are live, even in light wind."],
@@ -322,19 +324,19 @@ const PART={
 const NAVID={turbine:"turbine","wind-farm":"wind-farm",grid:"grid",charging:"charging",vehicle:"vehicle"};
 
 /* ---------- yearly average or chosen conditions ---------- */
-const MODE={cond:false,wind:9,temp:22};
+const MODE={cond:false,wind:9,temp:23};
 let YV=null, V=null, CCH=null, CTRL=[], J=null, cur=null, tgt=null, raf=0, urlTimer=null, dOpen=null, curveMark=null;
-const CLIMATE={key:"climate",id:"climate",climate:true,name:"Heating, cooling and cold-weather losses",short:"Heating, cooling and cold-weather losses",seg:"vehicle",cls:"electrical",eta:1,loss:0,e:0,m:0,subs:[]};
+const HEAT={key:"cabin_heating",id:"cabin-heating",heat:true,name:"Cabin heating",short:"Cabin heating",seg:"vehicle",cls:"electrical",eta:1,loss:0,e:0,m:0,subs:[]};
 const wS=w=>w.toFixed(1)+" m/s", tC=t=>(t<0?"−":"")+Math.abs(t)+" °C";
 // straight-line reading of a model curve exported on D.cond.v; constant above rated wind speed
 function interp(a,w){const v=D.cond.v,x=Math.min(Math.max(w,v[0]),v[v.length-1]);let i=0;while(i<v.length-2&&v[i+1]<x)i++;return a[i]+(a[i+1]-a[i])*(x-v[i])/(v[i+1]-v[i])}
-// change in driving range against the reference temperature, between the published test points
-function rangeChange(t){const P=D.cond.temp.points,x=Math.min(Math.max(t,P[0][0]),P[P.length-1][0]);let i=0;while(i<P.length-2&&P[i+1][0]<x)i++;return P[i][1]+(P[i+1][1]-P[i][1])*(x-P[i][0])/(P[i+1][0]-P[i][0])}
+// straight-line reading of a temperature table exported on D.cond.temp.T (one value per degree; exact at each degree)
+function tAt(a,t){const T=D.cond.temp.T,x=Math.min(Math.max(t,T[0]),T[T.length-1]);let i=0;while(i<T.length-2&&T[i+1]<=x)i++;return a[i]+(a[i+1]-a[i])*(x-T[i])/(T[i+1]-T[i])}
 // electrical and frictional loss of every stage, rotor power at this wind speed = 100
 function condVec(w,t){
   let left=100;const E=[],M=[];
-  CCH.forEach(s=>{const c=D.cond.eta[s.key];let eta=s.climate?1+rangeChange(t):c?interp(c,w):s.eta;eta=Math.min(1,Math.max(0,eta));
-    const loss=left*(1-eta), m=s.climate?0:s.key==="generator"?Math.min(loss,interp(D.cond.gen_mech,w)*100):s.cls==="mechanical"?loss:s.loss>0?loss*s.m/s.loss:0;
+  CCH.forEach(s=>{const c=D.cond.eta[s.key],ct=D.cond.temp.eta[s.key];let eta=ct?tAt(ct,t):c?interp(c,w):s.eta;eta=Math.min(1,Math.max(0,eta));
+    const loss=left*(1-eta), m=s.key==="generator"?Math.min(loss,interp(D.cond.gen_mech,w)*100):s.cls==="mechanical"?loss:s.loss>0?loss*s.m/s.loss:0;
     E.push(loss-m);M.push(m);left-=loss});
   return{E,M};
 }
@@ -391,7 +393,7 @@ function paint(){
   phoneTop($("#fig-phone"),V);
   if(MODE.cond)wideTop($("#fig-cond"),V);
   if(J)J.draw(V,true);
-  if(dOpen&&$("#drawer").classList.contains("open")){const vi=V.items.find(x=>x.s===dOpen),f=$("#dfacts");if(vi&&f)f.innerHTML=facts(vi);if(curveMark)curveMark(MODE.cond?MODE.wind:null)}
+  if(dOpen&&$("#drawer").classList.contains("open")){const vi=V.items.find(x=>x.s===dOpen),f=$("#dfacts");if(vi&&f)f.innerHTML=facts(vi);if(curveMark)curveMark()}
 }
 // sliders moved: ease the drawn values towards the new ones, one redraw per frame
 function changed(){
@@ -412,7 +414,7 @@ function setMode(c){
   J=journey(c?CCH:D.stages);paint();J.restore(keep);
 }
 
-fetch("data.json?v=11eb8335").then(r=>r.json()).then(d=>{D=d;init()}).catch(()=>{$("#fig-full").textContent="The data did not load. Reload the page."});
+fetch("data.json?v=1c6836b1").then(r=>r.json()).then(d=>{D=d;init()}).catch(()=>{$("#fig-full").textContent="The data did not load. Reload the page."});
 
 const f1=v=>v.toFixed(1), fl=v=>v>=1?v.toFixed(1):v>=0.1?v.toFixed(2):v.toFixed(2);
 const eff=x=>(x*100).toFixed(x>0.995?2:1)+"%";
@@ -428,10 +430,10 @@ function init(){
   let left=100;
   YV={cond:false,items:D.stages.map(s=>{left-=s.loss;return{s,e:s.e,m:s.m,loss:s.loss,left,eta:s.eta,subs:s.subs}}),
       segs:D.segs.map(g=>({g,elec:g.elec,mech:g.mech,out:g.out})),wheels:D.wheels,totE:D.totE,totM:D.totM};
-  // chain for chosen conditions: the same stages plus one whole-car temperature item
+  // chain for chosen conditions: the same stages plus cabin heating
   const ai=D.stages.findIndex(s=>s.key===D.cond.temp.after);
-  CCH=D.stages.slice(0,ai+1).concat([CLIMATE],D.stages.slice(ai+1));
-  readURL();
+  CCH=D.stages.slice(0,ai+1).concat([HEAT],D.stages.slice(ai+1));
+  MODE.temp=D.cond.temp.ref_C;readURL();
   if(MODE.cond)cur=tgt=condVec(MODE.wind,MODE.temp);
   V=MODE.cond?viewOf(cur):YV;
 
@@ -585,9 +587,15 @@ function phoneTop(host,V){
     // part name and what is left, inside the band; the whole band is a link to that part of the journey
     const P=el("g",{class:"part",tabindex:0,role:"link","aria-label":"Go to "+g.name});
     P.appendChild(el("rect",{x:0,y:y0,width:W,height:band,fill:"transparent"}));
-    const xm=V.cond?Math.round((xl+xr)/2):cx;   // chosen conditions: the name follows the band, which can be narrow and off-centre
-    P.appendChild(el("text",{x:xm,y:y0+band/2+6,"text-anchor":"middle","font-size":11.5,"font-weight":600,"letter-spacing":".1em",fill:"var(--sk-intext)"},(g.id==="wind-farm"?"Wind farm":g.name).toUpperCase()));
-    P.appendChild(el("text",{x:xm,y:y0+band-8,"text-anchor":"middle","font-size":12.5,fill:"var(--sk-intext)",opacity:.8},f1(q.out)));
+    // chosen conditions: the name follows the band, which can be narrow and off-centre. If the band is too narrow for
+    // the name, the name goes beside the band, below the loss on that side; if neither side is free it is left out.
+    const name=(g.id==="wind-farm"?"Wind farm":g.name).toUpperCase(), fits=!V.cond||xr-xl>=name.length*8.6+12, free=t=>t*s<=band-64;
+    const side=fits?0:free(q.mech)?-1:free(q.elec)?1:null;
+    if(side!==null){
+      const xm=!V.cond?cx:side?(side<0?xl-10:xr+10):Math.round((xl+xr)/2), a={x:xm,"text-anchor":side?(side<0?"end":"start"):"middle",fill:side?"var(--ink)":"var(--sk-intext)"};
+      P.appendChild(el("text",Object.assign({y:side?y0+band-20:y0+band/2+6,"font-size":11.5,"font-weight":600,"letter-spacing":".1em"},a),name));
+      P.appendChild(el("text",Object.assign({y:side?y0+band-5:y0+band-8,"font-size":12.5,opacity:.8},a),f1(q.out)));
+    }
     const goto=()=>{const a=document.getElementById(g.id);if(a)a.scrollIntoView()};
     P.addEventListener("click",goto);P.addEventListener("keydown",e=>{if(e.key==="Enter")goto()});parts.appendChild(P);
     if(i<n-1)parts.appendChild(el("line",{x1:cx-60,x2:cx+60,y1:y0+band,y2:y0+band,stroke:"var(--bg)","stroke-width":2,"stroke-dasharray":"1 6","stroke-linecap":"round"}));
@@ -603,7 +611,7 @@ function phoneTop(host,V){
   let a=host.querySelector("a.full");
   if(!a){a=document.createElement("a");a.className="full";a.target="_blank";a.rel="noopener";a.textContent="See every component in one diagram";
     const dark=()=>{const t=document.documentElement.getAttribute("data-theme");return t?t==="dark":matchMedia("(prefers-color-scheme: dark)").matches};
-    a.href="sankey_light.svg?v=11eb8335";a.addEventListener("click",()=>{a.href=dark()?"sankey_dark.svg?v=11eb8335":"sankey_light.svg?v=11eb8335"});
+    a.href="sankey_light.svg?v=1c6836b1";a.addEventListener("click",()=>{a.href=dark()?"sankey_dark.svg?v=1c6836b1":"sankey_light.svg?v=1c6836b1"});
     host.appendChild(a)}
   a.hidden=V.cond;   // the full diagram is an image of the yearly averages
 }
@@ -647,10 +655,10 @@ function wideTop(host,V){
 /* ---------- opening diagram as an image with hotspots ---------- */
 function posterTop(host){
   const wrap=h("div","poster"), tip=h("div","tip");
-  wrap.innerHTML='<img class="lt" src="sankey_light.svg?v=11eb8335" alt="Sankey diagram: of 100 units of energy captured by the rotor, '+f1(D.wheels)+' reach the wheels, '+f1(D.totE)+' are lost as electrical heat and '+f1(D.totM)+' as frictional loss."><img class="dk" src="sankey_dark.svg?v=11eb8335" alt="">';
+  wrap.innerHTML='<img class="lt" src="sankey_light.svg?v=1c6836b1" alt="Sankey diagram: of 100 units of energy captured by the rotor, '+f1(D.wheels)+' reach the wheels, '+f1(D.totE)+' are lost as electrical heat and '+f1(D.totM)+' as frictional loss."><img class="dk" src="sankey_dark.svg?v=1c6836b1" alt="">';
   host.appendChild(wrap);host.appendChild(tip);
   const key=document.querySelector("#overview .key"); if(key)key.hidden=true;
-  fetch("sankey_nodes.json?v=11eb8335").then(r=>r.json()).then(j=>{
+  fetch("sankey_nodes.json?v=1c6836b1").then(r=>r.json()).then(j=>{
     j.nodes.filter(n=>n.key).forEach(n=>{
       const st=D.stages.find(q=>q.key===n.key); if(!st)return;
       const b=document.createElement("button");b.type="button";b.setAttribute("aria-label",n.label+": see details");
@@ -708,29 +716,42 @@ const TAKE={
  auxiliaries:"A steady drain of a few hundred watts adds up over a journey.",
  power_unit:"The motor and inverter are most efficient at steady speed and less so in stop-start driving.",
  ev_transmission:"The second largest frictional loss in the chain, after the turbine gearbox. It is an estimate.",
- climate:"Zero at 22 °C. In freezing weather it can be the largest single loss in the chain."};
+ cabin_heating:"Zero at 23 °C. In freezing weather it can be the largest single loss in the chain."};
+// chosen conditions: where each temperature response comes from
+const HL="Humphries and Loiselle-Lapointe (2026)";
+const TEMP={
+ cabin_heating:()=>"Heater power measured by "+HL+" on a 2020 Tesla Model 3 with a resistance heater, on a dynamometer with the cabin set to 22 °C. The values are for a warmed-up cabin; the first trip from a cold start uses about half as much again. Interpolated between measured points.",
+ auxiliaries:()=>"At 0 °C and below the auxiliaries draw "+D.cond.temp.aux_cold.toFixed(2)+" times their power at 23 °C, as measured by "+HL+" on a 2020 Tesla Model 3. Interpolated between 0 and 23 °C.",
+ battery_discharge:()=>"The loss is current squared times resistance. Temperature dependence from tests on similar LFP cells; the car's own cell was measured at 20 °C only. The heater adds to the current."};
+// charts against air temperature; the note under each chart reads the value at the chosen temperature
+const TCHART={
+ cabin_heating:()=>{const T=D.cond.temp;return{title:"Heater power against air temperature",unit:" kW",ymax:3,
+   series:[{name:"Measured, warmed-up cabin",line:T.T.map((t,i)=>[t,T.heater_kW[i]]),pts:T.heater_points}],
+   read:t=>{const p=tAt(T.heater_kW,t);return "At "+tC(t)+": "+p.toFixed(2)+" kW, or "+Math.round(p*1000/T.speed_km_h)+" Wh per km on this test cycle. The car draws "+Math.round(tAt(T.Wh_km,t))+" Wh per km in all, against "+Math.round(tAt(T.Wh_km,T.ref_C))+" at "+tC(T.ref_C)+"."}}},
+ battery_discharge:()=>{const T=D.cond.temp;return{title:"Resistance against temperature, relative to 20 °C",unit:"",ymax:3.5,
+   series:[{name:"Zhang, Wang and Tang (2011), 16 Ah cell",line:T.T.map((t,i)=>[t,T.R_rel20[i]]),pts:T.R_points},{name:"Broatch et al. (2025), 100 Ah cell",pts:T.R_points_2,open:true}],
+   read:t=>"At "+tC(t)+": "+tAt(T.R_rel20,t).toFixed(2)+" times the resistance at 20 °C (line)."}}};
 function closeDetails(){const d=$("#drawer");d.classList.remove("open");d.setAttribute("aria-hidden","true");dOpen=null}
-function climateText(){
-  const T=D.cond.temp;
-  return "Not a model of a component. Tests of whole cars on a dynamometer, by Argonne National Laboratory for the US Department of Energy (2024), give the driving range against "+tC(T.ref_C)+": "+T.points.filter(q=>q[1]!==0).map(q=>Math.round(-q[1]*100)+"% lower at "+tC(q[0])).join(", ")+". This item is sized so that the energy at the wheels falls by the same share, with straight lines between the test points. It includes cabin heating and cooling. The tests are an average of three cars, not this car.";
-}
 function facts(vi){
   const it=vi.s;
   if(!V.cond)return `<div><b>${eff(it.eta)}</b><span>efficiency, averaged over a year</span></div><div><b>${eff(it.p05)} to ${eff(it.p95)}</b><span>likely range</span></div><div><b>${fl(it.loss)}</b><span>units lost of the original 100</span></div><div><b>${lossPct(it.eta)}</b><span>of the energy arriving</span></div><div><b>${it.conf}</b><span>confidence in this value</span></div>`;
-  return `<div><b>${eff(vi.eta)}</b><span>${it.climate?"of the energy passes at "+tC(MODE.temp):D.cond.eta[it.key]?"efficiency at "+wS(MODE.wind):"efficiency, yearly average"}</span></div><div><b>${fl(vi.loss)}</b><span>units lost of the original 100</span></div><div><b>${lossPct(vi.eta)}</b><span>of the energy arriving</span></div>${it.climate?"":`<div><b>${it.conf}</b><span>confidence in this value</span></div>`}`;
+  return `<div><b>${eff(vi.eta)}</b><span>${it.heat?"of the energy passes at "+tC(MODE.temp):D.cond.temp.eta[it.key]?"efficiency at "+tC(MODE.temp):D.cond.eta[it.key]?"efficiency at "+wS(MODE.wind):"efficiency, yearly average"}</span></div><div><b>${fl(vi.loss)}</b><span>units lost of the original 100</span></div><div><b>${lossPct(vi.eta)}</b><span>of the energy arriving</span></div>${it.heat?"":`<div><b>${it.conf}</b><span>confidence in this value</span></div>`}`;
 }
 function details(it){
   const d=$("#drawer"), g=D.segs.find(q=>q.key===it.seg), vi=V.items.find(x=>x.s===it); if(!vi)return;
   curveMark=null;
+  const tx=V.cond&&TEMP[it.key]?TEMP[it.key]():"", tc=V.cond&&TCHART[it.key]?TCHART[it.key]():null;
   d.innerHTML=`<button type="button" class="x">Close</button>
    <div><p class="k">${g.name}</p><h3>${it.name.replace(/ \(.*\)$/,"")}</h3></div>
    <div class="facts" id="dfacts">${facts(vi)}</div>
-   <div><h4>${it.climate?"Where it comes from":"How it is modelled"}</h4><p>${it.climate?climateText():MODEL[it.key]||""}</p></div>
+   <div><h4>${it.heat?"Where it comes from":"How it is modelled"}</h4><p>${[MODEL[it.key],tx].filter(Boolean).join(" ")}</p></div>
+   ${tc?`<div><h4>${tc.title}</h4><div class="chart" id="dchart"></div><p class="read" id="dread"></p></div>`:""}
    ${it.curve?`<div><h4>Efficiency against wind speed</h4><div class="chart" id="dchart"></div><p class="read" id="dread">Move over the curve to read values. The shaded band is the low to high case. Above 14 m/s the turbine is at full power and the value stays constant.</p></div>`:""}
    ${TAKE[it.key]?`<div><h4>Takeaway</h4><p class="take">${TAKE[it.key]}</p></div>`:""}
    <p class="foot">The full method, sources and uncertainty analysis are in the technical paper, which is in preparation.</p>`;
   d.querySelector(".x").addEventListener("click",closeDetails);
-  if(it.curve){curve($("#dchart"),$("#dread"),it);if(curveMark)curveMark(MODE.cond?MODE.wind:null)}
+  if(tc)tchart($("#dchart"),$("#dread"),tc);else if(it.curve)curve($("#dchart"),$("#dread"),it);
+  if(curveMark)curveMark();
   d.classList.add("open");d.setAttribute("aria-hidden","false");dOpen=it;
 }
 document.addEventListener("keydown",e=>{if(e.key==="Escape")closeDetails()});
@@ -753,13 +774,33 @@ function curve(host,read,it){
   const cross=el("line",{y1:m.t,y2:H-m.b,stroke:"var(--ink2)","stroke-width":1,visibility:"hidden"}), dot=el("circle",{r:4,fill:col,stroke:"var(--surface)","stroke-width":2,visibility:"hidden"});
   svg.appendChild(cross);svg.appendChild(dot);
   const mark=el("line",{y1:m.t,y2:H-m.b,stroke:"var(--ink)","stroke-width":1.5,"stroke-dasharray":"2 4",visibility:"hidden"});svg.appendChild(mark);
-  curveMark=w=>{if(w==null){mark.setAttribute("visibility","hidden");return}const x=X(Math.min(xmax,Math.max(xmin,w)));mark.setAttribute("x1",x);mark.setAttribute("x2",x);mark.setAttribute("visibility","visible")};
+  curveMark=()=>{if(!MODE.cond){mark.setAttribute("visibility","hidden");return}const w=MODE.wind,x=X(Math.min(xmax,Math.max(xmin,w)));mark.setAttribute("x1",x);mark.setAttribute("x2",x);mark.setAttribute("visibility","visible")};
   const hit=el("rect",{x:m.l,y:m.t,width:W-m.l-m.r,height:H-m.t-m.b,fill:"transparent"});svg.appendChild(hit);
   const near=(a,x)=>a.reduce((p,q)=>Math.abs(q[0]-x)<Math.abs(p[0]-x)?q:p), idle=read.textContent;
   hit.addEventListener("pointermove",e=>{const r=svg.getBoundingClientRect(), xv=xmin+((e.clientX-r.left)/r.width*W-m.l)/(W-m.l-m.r)*(xmax-xmin), p=near(c,xv);
     cross.setAttribute("x1",X(p[0]));cross.setAttribute("x2",X(p[0]));cross.setAttribute("visibility","visible");dot.setAttribute("cx",X(p[0]));dot.setAttribute("cy",Math.max(m.t,Math.min(H-m.b,Y(p[1]))));dot.setAttribute("visibility","visible");
     read.textContent="At "+p[0].toFixed(1)+" m/s: "+p[1].toFixed(2)+"%"+(band?" (low to high case "+Math.min(near(lo,xv)[1],near(hi,xv)[1]).toFixed(2)+" to "+Math.max(near(lo,xv)[1],near(hi,xv)[1]).toFixed(2)+"%)":"")});
   hit.addEventListener("pointerleave",()=>{cross.setAttribute("visibility","hidden");dot.setAttribute("visibility","hidden");read.textContent=idle});
+  host.appendChild(svg);
+}
+
+// a quantity against air temperature: a line through measured points, and a marker at the chosen temperature
+function tchart(host,read,o){
+  const T=D.cond.temp,W=440,H=250,m={l:40,r:12,t:10,b:36},x0=T.min_C,x1=T.max_C,col="var(--elec)";
+  const X=v=>m.l+(v-x0)/(x1-x0)*(W-m.l-m.r), Y=v=>H-m.b-v/o.ymax*(H-m.t-m.b);
+  const svg=el("svg",{viewBox:`0 0 ${W} ${H}`,role:"img","aria-label":o.title});
+  for(let y=0;y<=o.ymax+1e-9;y+=1){svg.appendChild(el("line",{x1:m.l,x2:W-m.r,y1:Y(y),y2:Y(y),stroke:"var(--rule)"}));svg.appendChild(el("text",{x:m.l-7,y:Y(y)+4,"text-anchor":"end","font-size":10.5,class:"dimtxt"},y+o.unit))}
+  for(let x=Math.ceil(x0/5)*5;x<=x1;x+=5)svg.appendChild(el("text",{x:X(x),y:H-m.b+15,"text-anchor":"middle","font-size":10.5,class:"dimtxt"},(x<0?"−":"")+Math.abs(x)));
+  svg.appendChild(el("text",{x:(m.l+W-m.r)/2,y:H-4,"text-anchor":"middle","font-size":10.5,class:"dimtxt"},"Air temperature, °C"));
+  const mark=el("line",{y1:m.t,y2:H-m.b,stroke:"var(--ink)","stroke-width":1.5,"stroke-dasharray":"2 4"});svg.appendChild(mark);
+  const pt=(x,y,s)=>s.open?el("rect",{x:x-4,y:y-4,width:8,height:8,fill:"var(--surface)",stroke:"var(--ink)","stroke-width":1.6}):el("circle",{cx:x,cy:y,r:4.5,fill:col,stroke:"var(--surface)","stroke-width":2});
+  o.series.forEach((s,i)=>{
+    if(s.line)svg.appendChild(el("path",{d:s.line.map((q,j)=>(j?"L":"M")+X(q[0]).toFixed(1)+","+Y(q[1]).toFixed(1)).join(""),fill:"none",stroke:col,"stroke-width":2,"stroke-linejoin":"round"}));
+    s.pts.forEach(q=>svg.appendChild(pt(X(q[0]),Y(q[1]),s)));
+  });
+  // legend above the chart, with the same marks
+  const key=h("div","key");o.series.forEach(s=>{const k=h("span"),g=el("svg",{viewBox:"0 0 12 12",width:12,height:12});g.appendChild(pt(6,6,s));k.appendChild(g);k.appendChild(document.createTextNode(s.name));key.appendChild(k)});host.appendChild(key);
+  curveMark=()=>{const x=X(MODE.temp);mark.setAttribute("x1",x);mark.setAttribute("x2",x);read.textContent=o.read(MODE.temp)};
   host.appendChild(svg);
 }
 
@@ -781,7 +822,7 @@ function journey(items){
   // the elements of each stop are made once; draw() then sets their sizes from the values in view
   const els=[], stops=[{x:padL-70,start:true}]; let seg=null;
   items.forEach((it,i)=>{
-    const x=padL+i*ST, xi=x+56, xt=xi+52, o={xi,xt}, hasE=it.e>0||it.climate, hasM=it.m>0;
+    const x=padL+i*ST, xi=x+56, xt=xi+52, o={xi,xt}, hasE=it.e>0||it.heat, hasM=it.m>0;
     if(it.seg!==seg){seg=it.seg;const g=D.segs.find(q=>q.key===seg);
       o.sep=el("line",{x1:x+14,x2:x+14,stroke:"var(--bg)","stroke-width":2.5,"stroke-dasharray":"1 6","stroke-linecap":"round"});over.appendChild(o.sep);
       o.pn=el("text",{x:x+28,class:"partname","font-size":11},g.name.toUpperCase());over.appendChild(o.pn)}
