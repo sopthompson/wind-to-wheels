@@ -11,4 +11,5 @@ sources and uncertainty analysis is in preparation.
 ## Files
 
 - `index.html`: the page. It has no build step.
+- `schematics.js`: the animated drawing at each stop. The wind-driven ones read their losses from `data.json`.
 - `data.json`: the component losses that the page draws. It is generated from the project's model.
